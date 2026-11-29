@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><title>catalog test</title></head>
+<body>
+<pre id="out">running…</pre>
+<script src="js/util.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/catalog-sources.js"></script>
+<script src="js/catalog-topics.js"></script>
+<script>
+/* ---------------------------------------------------------------------------
+   שלמות המאגר. אין כאן DOM ואין מארח — רק הנתונים מול הכללים שהקוד מניח
+   עליהם.
+
+   התוסף הזה הוא בעיקרו נתונים, ולכן רוב הדרכים שבהן הוא יכול להישבר אינן
+   באגים בקוד אלא שורה במאגר: קשר שמצביע על קבוצה שאינה קיימת נעלם מהמסך בלי
+   שגיאה, מזהה כפול גורם לשני מקורות להיראות כאחד, וחלון תאריכים הפוך פשוט
+   אינו חל אף פעם. שלושתם שקטים, ושלושתם נתפסים כאן.
+
+   הכללים עצמם כתובים בראש js/catalog.js; זה מה שאוכף אותם.
+--------------------------------------------------------------------------- */
+'use strict';
+
+var lines = [], pass = 0, fail = 0;
+
+function sec(name) { lines.push(''); lines.push('--- ' + name + ' ---'); }
+function ok(label, cond, detail) {
+  if (cond) { pass++; lines.push('PASS  ' + label); }
+  else { fail++; lines.push('FAIL  ' + label + (detail == null ? '' : '  → ' + detail)); }
+}
+/** טענה על רשימה: ריקה = עברה. אחרת נכשלת ונוקבת במה שנמצא, עד עשרה. */
+function none(label, bad) {
+  ok(label, bad.length === 0, bad.length + ': ' + bad.slice(0, 10).join(' | '));
+}
+
+/* מפקד ולא טענה.
+   חוסר בתוכן אינו שבר במבנה: המאגר מתמלא בהדרגה, וקבוצה שעדיין אין בה מקור
+   תהיה כאן עד שיהיה. אילו זו היתה כשלון, החבילה היתה אדומה דרך קבע והריצה
+   היתה מפסיקה לומר משהו — ואז גם קשר תלוי או מזהה כפול, שהם באמת שבר,
+   היו נבלעים באותו אדום. לכן המספרים נאמרים בקול בכל ריצה ואינם נספרים
+   בתוצאה: WARN הוא רשימת מטלות, FAIL הוא תקלה. */
+var warn = 0;
+function census(label, bad) {
+  if (bad.length === 0) { pass++; lines.push('PASS  ' + label); return; }
+  warn++;
+  lines.push('WARN  ' + label + '  → ' + bad.length + ': ' + bad.slice(0, 10).join(' | '));
+}
+
+var C = window.CENTRAL_CATALOG;
+var typeIds  = C.types.map(function (t) { return t.id; });
+var monthIds = C.months.map(function (m) { return m.id; });
+var moedIds  = C.moadim.map(function (m) { return m.id; });
+
+/* ------------------------------------------------------------ מבנה כללי */
+sec('מבנה');
+ok('schema הוא מספר', typeof C.schema === 'number', typeof C.schema);
+// revision הוא חותמת של גרסת הנתונים: הודעת "המאגר עודכן" משווה אותו למה
+// שנראה לאחרונה, והתאריך YYYY-MM-DD מסביר לקורא מתי המאגר השתנה.
+ok('revision בצורת YYYY-MM-DD', /^\d{4}-\d{2}-\d{2}$/.test(C.revision), C.revision);
+ok('יש סוגי תוכן', C.types.length > 0);
+ok('יש חודשים', C.months.length > 0);
+ok('יש מועדים', C.moadim.length > 0);
+ok('יש מקורות', C.sources.length > 0, String(C.sources.length));
+
+function dups(ids) {
+  var seen = {}, out = [];
+  ids.forEach(function (id) { if (seen[id]) out.push(id); seen[id] = 1; });
+  return out;
+}
+none('אין מזהה סוג כפול', dups(typeIds));
+none('אין מזהה חודש כפול', dups(monthIds));
+none('אין מזהה מועד כפול', dups(moedIds));
+// id של מקור הוא המזהה היציב שהתוכן האישי מתייחס אליו, וכפילות שלו מאחדת
+// שני מקורות שונים לאותה שורה בכל מסך.
+none('אין מזהה מקור כפול', dups(C.sources.map(function (s) { return s.id; })));
+
+none('לכל סוג יש שם', C.types.filter(function (t) { return !t.id || !t.name; })
+  .map(function (t) { return JSON.stringify(t); }));
+none('לכל חודש יש שם', C.months.filter(function (m) { return !m.id || !m.name; })
+  .map(function (m) { return JSON.stringify(m); }));
+
+/* ---------------------------------------------------------------- מועדים */
+sec('מועדים');
+none('כל מועד שייך לחודש קיים',
+  C.moadim.filter(function (m) { return monthIds.indexOf(m.month) === -1; })
+    .map(function (m) { return m.id + ' → ' + m.month; }));
+
+none('לכל מועד יש שם וקבוצות',
+  C.moadim.filter(function (m) {
+    return !m.name || !Array.isArray(m.groups) || m.groups.length === 0;
+  }).map(function (m) { return m.id; }));
+
+var groupDup = [];
+C.moadim.forEach(function (m) {
+  dups((m.groups || []).map(function (g) { return g.id; }))
+    .forEach(function (g) { groupDup.push(m.id + '/' + g); });
+});
+none('אין מזהה קבוצה כפול בתוך מועד', groupDup);
+
+/* חלונות התאריכים. Store.currentMoadim משווה את `month` דרך
+   normalizeMonthName, ולכן שם שאינו מנורמל לאחד משמות החודשים של המאגר לא
+   ייבחר לעולם — המועד פשוט לא יופיע ביומו. */
+var monthNames = C.months.map(function (m) { return m.name; });
+var badWhen = [], badRange = [];
+C.moadim.forEach(function (m) {
+  if (m.when === 'roshChodesh' || m.when === null) return;
+  if (!Array.isArray(m.when)) { badWhen.push(m.id + ' when אינו מערך'); return; }
+  m.when.forEach(function (w) {
+    var norm = normalizeMonthName(w.month);
+    if (monthNames.indexOf(norm) === -1) badWhen.push(m.id + ' → ' + w.month);
+    if (!(w.from >= 1 && w.to <= 30 && w.from <= w.to)) {
+      badRange.push(m.id + ' → ' + w.from + '-' + w.to);
+    }
+  });
+});
+none('שם החודש בחלון מוכר אחרי נרמול', badWhen);
+none('טווח החלון 1-30 ואינו הפוך', badRange);
+
+/* --------------------------------------------------------------- מקורות */
+sec('מקורות');
+var KINDS = ['book', 'doc', 'file', 'link'];
+none('kind מוכר',
+  C.sources.filter(function (s) { return KINDS.indexOf(s.kind) === -1; })
+    .map(function (s) { return s.id + ' → ' + s.kind; }));
+
+none('לכל מקור יש כותרת',
+  C.sources.filter(function (s) { return !s.title; }).map(function (s) { return s.id; }));
+
+// מקור מסוג book בלי bookId אינו יכול להיפתח ואינו יכול להיבדק לזמינות:
+// הוא מצויר ככרטיס שלחיצה עליו אינה עושה דבר.
+none('לכל ספר יש bookId',
+  C.sources.filter(function (s) { return s.kind === 'book' && !s.bookId; })
+    .map(function (s) { return s.id; }));
+
+none('לכל מקוון יש כתובת',
+  C.sources.filter(function (s) {
+    return s.kind === 'link' && !s.url;
+  }).map(function (s) { return s.id; }));
+
+none('כתובת היא http/https',
+  C.sources.filter(function (s) { return s.url && !/^https?:\/\//.test(s.url); })
+    .map(function (s) { return s.id + ' → ' + s.url; }));
+
+// https ולא http: כתובת שנשלחת לדפדפן של המשתמש, והמאגר יורד מהרשת ויכול
+// להיות מוחלף. הורדה לערוץ לא מוצפן היא הדרך הזולה להפנות אותו למקום אחר.
+none('כתובת מקוונת היא https',
+  C.sources.filter(function (s) { return s.url && s.url.indexOf('https://') !== 0; })
+    .map(function (s) { return s.id + ' → ' + s.url; }));
+
+/* מסמך שמופיע פעמיים — DOCX וגם PDF, עותק "-2", או שני ניקויים של אותו שם
+   קובץ (גרשיים שהפכו ל-_) — הוא שתי שורות לאותו שיעור, ובספרייה שני ספרים
+   באותו שם או כמעט. שם עמום מוחזר null מ-resolveBooks, כלומר הכפילות לא רק
+   מבלבלת ברשימה אלא שוברת את בדיקת הזמינות. שתים־עשרה שורות כאלה היו כאן.
+   הכלל זהה לזה של _dev/emit-docs-js.py, שמייצר את הבלוק. */
+function docKey(s) {
+  return s.zip + '|' + String(s.title).replace(/[\s'"״׳_\-;:.,()]+/g, '').toLowerCase();
+}
+var docSeen = {}, docDup = [];
+C.sources.filter(function (s) { return s.kind === 'doc'; }).forEach(function (s) {
+  var k = docKey(s);
+  if (docSeen[k]) docDup.push(docSeen[k] + ' ~ ' + s.id);
+  else docSeen[k] = s.id;
+});
+none('אין מסמך כפול באותה חבילה (אחרי נרמול הכותרת)', docDup);
+
+// ניקוי שם הקובץ בגמ״ח השאיר קו תחתון במקום גרש; _dev/emit-docs-js.py מחזיר
+// אותו לגרש, ורווח סופי או כפול אינם כותרת.
+none('אין קו תחתון בכותרת', C.sources.filter(function (s) { return /_/.test(s.title || ''); })
+  .map(function (s) { return s.id + ' → ' + s.title; }));
+none('כותרת ללא רווח סופי או כפול', C.sources.filter(function (s) {
+  var t = String(s.title || ''); return t !== t.trim() || /\s{2}/.test(t);
+}).map(function (s) { return s.id + ' → "' + s.title + '"'; }));
+
+// התוסף מציג רק את מה שיש באוצריא עצמה: המאגר המצורף מכיל ספרים בלבד
+// (המסמכים — PDF ו-Word — הוסרו ב-2026-09-24).
+none('כל מקור במאגר הוא ספר',
+  C.sources.filter(function (s) { return s.kind !== 'book'; })
+    .map(function (s) { return s.id + ' → ' + s.kind; }));
+
+/* התוסף אינו קשור לשום פורום (הוחלט ב-2026-09-18): לא אשכולות במאגר ולא
+   קישורים לאתרי פורומים. */
+var FORUM_HOSTS = ['tora-forum.co.il', 'forum.otzar.co.il', 'tablet.otzar.org'];
+function hostOf(url) {
+  var m = /^https?:\/\/([^/?#]+)/.exec(String(url || ''));
+  return m ? m[1].replace(/^www\./, '') : '';
+}
+none('אין מקור מסוג forum',
+  C.sources.filter(function (s) { return s.kind === 'forum'; })
+    .map(function (s) { return s.id; }));
+none('אין קישור לאתר פורום',
+  C.sources.filter(function (s) {
+    return FORUM_HOSTS.indexOf(hostOf(s.url)) !== -1 || /forum/i.test(String(s.url || ''));
+  }).map(function (s) { return s.id + ' → ' + s.url; }));
+
+/* ------------------------------------------------------------- הקשרים */
+sec('קשרים');
+// קשר לעניין שאינו ברשימת העניינים נעלם ממסך הקבוצה בלי שגיאה (Store.topicsIn).
+// עניין אחד יכול להופיע בשני מועדים (also), באותו מזהה — ולכן המפתח הוא מזהה|מועד|קבוצה.
+var topicIds = {}, topicAt = {};
+(C.topics || []).forEach(function (t) {
+  topicIds[t.id] = t;
+  topicAt[t.id + '|' + t.moed + '|' + t.group] = t;
+});
+var badTopic = [], topicOff = [];
+C.sources.forEach(function (s) {
+  (s.links || []).forEach(function (l) {
+    if (!l.topic) return;
+    if (!topicIds[l.topic]) badTopic.push(s.id + ' → ' + l.topic);
+    else if (!topicAt[l.topic + '|' + l.moed + '|' + l.group]) topicOff.push(s.id + ' → ' + l.topic);
+  });
+});
+none('כל קשר לעניין מצביע על עניין קיים', badTopic);
+none('והעניין שייך לאותו מועד ולאותה קבוצה כמו הקשר', topicOff);
+// הזכרת גבורות גשמים: אותו עניין ואותם מקורות בשמיני עצרת ובשאלת גשמים.
+var geshemHere = C.sources.filter(function (s) {
+  return (s.links || []).some(function (l) { return l.topic === 'sa-geshem' && l.moed === 'shmini-atzeret'; });
+});
+ok('הזכרת גבורות גשמים מוצגת גם בשאלת גשמים',
+  !!topicAt['sa-geshem|sheelat-geshamim|hazkara'] && geshemHere.length > 0 &&
+  geshemHere.every(function (s) {
+    return s.links.some(function (l) { return l.topic === 'sa-geshem' && l.moed === 'sheelat-geshamim'; });
+  }), geshemHere.length);
+var noLinks = [], badMoed = [], badGroup = [], badType = [], linkDup = [];
+C.sources.forEach(function (s) {
+  var links = s.links || [];
+  if (links.length === 0) { noLinks.push(s.id); return; }
+  var seen = {};
+  links.forEach(function (l) {
+    var m = C.moadim.filter(function (x) { return x.id === l.moed; })[0];
+    if (!m) { badMoed.push(s.id + ' → ' + l.moed); return; }
+    if (!(m.groups || []).some(function (g) { return g.id === l.group; })) {
+      badGroup.push(s.id + ' → ' + l.moed + '/' + l.group);
+    }
+    if (typeIds.indexOf(l.type) === -1) badType.push(s.id + ' → ' + l.type);
+    var key = l.moed + '|' + l.group + '|' + l.type;
+    if (seen[key]) linkDup.push(s.id + ' → ' + key);
+    seen[key] = 1;
+  });
+});
+// מקור בלי קשרים אינו מגיע לשום מסך: הוא קיים במאגר ובלתי נראה לחלוטין.
+none('לכל מקור יש קשר אחד לפחות', noLinks);
+none('כל קשר מצביע על מועד קיים', badMoed);
+none('כל קשר מצביע על קבוצה שקיימת באותו מועד', badGroup);
+none('כל קשר מצביע על סוג תוכן קיים', badType);
+// קשר כפול מכפיל את המקור בתוצאות החיפוש, שמחזירות את כל הקשרים שהתאימו.
+none('אין קשר כפול באותו מקור', linkDup);
+
+/* ------------------------------------------------------------ כיסוי */
+sec('כיסוי (מפקד — אינו נספר בתוצאה)');
+// קבוצה בלי מקורות היא שורה שהמשתמש לוחץ עליה ומגיע למסך ריק. אינה שגיאה
+// בקוד, אבל זו בדיוק החוויה שהתוסף קיים כדי למנוע — ולכן היא נאמרת בכל ריצה.
+var linked = {};
+C.sources.forEach(function (s) {
+  (s.links || []).forEach(function (l) { linked[l.moed + '|' + l.group] = 1; });
+});
+var emptyGroups = [];
+C.moadim.forEach(function (m) {
+  (m.groups || []).forEach(function (g) {
+    if (!linked[m.id + '|' + g.id]) emptyGroups.push(m.id + '/' + g.id);
+  });
+});
+census('אין קבוצה בלי מקורות', emptyGroups);
+
+var moadimWith = {};
+C.sources.forEach(function (s) {
+  (s.links || []).forEach(function (l) { moadimWith[l.moed] = 1; });
+});
+census('אין מועד בלי מקורות',
+  moedIds.filter(function (id) { return !moadimWith[id]; }));
+
+var typesUsed = {};
+C.sources.forEach(function (s) {
+  (s.links || []).forEach(function (l) { typesUsed[l.type] = 1; });
+});
+// סוג תוכן שאיש אינו משתמש בו מופיע בבורר הסינון ומחזיר תמיד אפס תוצאות.
+census('אין סוג תוכן בלי שימוש',
+  typeIds.filter(function (id) { return !typesUsed[id]; }));
+
+var monthsUsed = {};
+C.moadim.forEach(function (m) { monthsUsed[m.month] = 1; });
+census('אין חודש בלי מועדים',
+  monthIds.filter(function (id) { return !monthsUsed[id]; }));
+
+lines.push('');
+lines.push('מקורות: ' + C.sources.length + ' · מועדים: ' + C.moadim.length +
+           ' · קבוצות: ' + C.moadim.reduce(function (n, m) { return n + (m.groups || []).length; }, 0) +
+           ' · קשרים: ' + C.sources.reduce(function (n, s) { return n + (s.links || []).length; }, 0));
+if (warn) lines.push(warn + ' מפקדים מסמנים חוסר בתוכן (WARN) — אינם נספרים בתוצאה');
+lines.push('');
+lines.push(pass + ' pass, ' + fail + ' fail');
+document.getElementById('out').textContent = lines.join('\n');
+</script>
+</body>
+</html>

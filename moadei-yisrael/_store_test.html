@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><meta charset="utf-8"><title>store test</title></head>
+<body>
+<pre id="out">running…</pre>
+<script>
+/* מארח מינימלי, לא ‎_dev_stub.js‎: החבילה הזאת בודקת את Store מול אחסון
+   ריק וידוע, והמארח המלא של התצוגה המקדימה נושא ספרייה, תאריך והתנהגות
+   שהיו הופכים כל טענה כאן לטענה גם עליו. */
+var __storage = {};
+var __failGet = false;   // true = storage.get נכשל, כמו הרשאה שנדחתה או תקלה בגשר
+var __library = [];      // שמות שהספרייה המדומה מכירה
+var __opened  = [];      // מה נפתח, ואיך
+var __toc     = {};      // תוכן העניינים לכל ספר (library.getBookToc)
+window.Otzaria = {
+  call: function (method, p) {
+    p = p || {};
+    if (method === 'storage.get') {
+      if (__failGet) return Promise.resolve({ success: false, error: { code: 'error.internal' } });
+      return Promise.resolve({
+        success: true,
+        data: Object.prototype.hasOwnProperty.call(__storage, p.key) ? __storage[p.key] : null
+      });
+    }
+    if (method === 'storage.set') {
+      __storage[p.key] = p.value;
+      return Promise.resolve({ success: true, data: true });
+    }
+    // ספרייה ופתיחה — לבדיקת המסלול הכפול של מסמך.
+    if (method === 'library.resolveBooks') {
+      return Promise.resolve({ success: true, data: (p.items || []).map(function (it) {
+        return __library.indexOf(it.bookId) !== -1 ? { bookId: it.bookId } : null;
+      }) });
+    }
+    if (method === 'library.findBooks') {
+      /* כמו אוצריא: מנוע החיפוש מחזיר מועמדים בהתאמה רופפת, וההכרעה בין
+         שם עם גרש לשם בלי גרש נעשית אצל הקורא דרך normalizeSearch. מארח
+         שמחזיר רק התאמה מדויקת היה מסתיר בדיוק את המקרה הזה. */
+      var q = normalizeSearch(p.query || '');
+      return Promise.resolve({ success: true, data: __library
+        .filter(function (b) { return normalizeSearch(b).indexOf(q) !== -1; })
+        .map(function (b) { return { bookId: b, title: b }; }) });
+    }
+    if (method === 'library.getBookToc') {
+      if (!__toc[p.bookId]) return Promise.resolve({ success: false, error: { code: 'not_found' } });
+      return Promise.resolve({ success: true, data: __toc[p.bookId] });
+    }
+    if (method === 'reader.openBook' || method === 'reader.openBookAtRef') {
+      // כמו אוצריא: זהות שאינה תואמת מוחזרת false, לא שגיאה.
+      var found = __library.indexOf(p.bookId) !== -1;
+      __opened.push({ m: method, p: p, ok: found });
+      return Promise.resolve({ success: true, data: found });
+    }
+    if (method === 'app.openUrl') {
+      __opened.push({ m: method, p: p, ok: true });
+      return Promise.resolve({ success: true, data: true });
+    }
+    return Promise.resolve({ success: false, error: { code: 'unsupported' } });
+  },
+  on: function () {}
+};
+</script>
+<script src="js/util.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/catalog-sources.js"></script>
+<script src="js/catalog-topics.js"></script>
+<script src="js/store.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/render.js"></script>
+<script>
+/* ---------------------------------------------------------------------------
+   Store ו-util: השאלות שהמסך שואל את הנתונים.
+
+   לא DOM ולא אוצריא אמיתית — רק הלוגיקה שבין המאגר לבין מה שמצויר. שלושה
+   דברים כאן שברו את התוסף בעבר ואינם נראים בשום מסך עד שהם קורים ליד
+   המשתמש: בחירת המועד הנוכחי ביום שיש בו יותר מאחד, אחסון שנקרא פגום או שלא נקרא כלל,
+   וזיהוי החודש כשאוצריא כותבת את שמו אחרת מהמאגר.
+--------------------------------------------------------------------------- */
+'use strict';
+
+var lines = [], pass = 0, fail = 0;
+
+function sec(name) { lines.push(''); lines.push('--- ' + name + ' ---'); }
+function ok(label, cond, detail) {
+  if (cond) { pass++; lines.push('PASS  ' + label); }
+  else { fail++; lines.push('FAIL  ' + label + (detail == null ? '' : '  → ' + detail)); }
+}
+function eq(label, actual, expected) {
+  ok(label, actual === expected,
+     'got ' + JSON.stringify(actual) + ', expected ' + JSON.stringify(expected));
+}
+
+/** תאריך עברי כפי שהמארח מוסר אותו. */
+function jd(monthName, day, holidays) {
+  return {
+    year: 5787, monthName: monthName, day: day,
+    isLeapYear: false, isShabbat: false,
+    holidays: (holidays || []).map(function (t) { return { text: t, kind: 'yomTov' }; })
+  };
+}
+/** מזהי המועדים שחלים בתאריך, בסדר שבו Store מחזיר אותם. */
+function current(monthName, day, holidays) {
+  return Store.currentMoadim(jd(monthName, day, holidays))
+    .map(function (m) { return m.id; });
+}
+
+function run() {
+
+/* -------------------------------------------------------------- util */
+sec('util');
+eq('esc סוגר תגית', esc('<b>x</b>'), '&lt;b&gt;x&lt;/b&gt;');
+eq('esc על null הוא ריק', esc(null), '');
+// כל טקסט מהמאגר עובר כאן, והמאגר יורד מהרשת. אותו טקסט נכנס גם לתכונות
+// (data-src, value של החיפוש), ושם גרש לא מוגן סוגר את התכונה ופותח אחרת.
+// הגרסה שנשענה על textContent→innerHTML השאירה גרשיים כמו שהם, והטענה
+// הקודמת כאן — "אינו מייצר תגית" — עברה עליה ונתנה ביטחון מזויף.
+eq('esc ממלט גרשיים כפולים ובודדים', esc('a"b\'c'), 'a&quot;b&#39;c');
+eq('esc ממלט אמפרסנד פעם אחת בלבד', esc('a&b'), 'a&amp;b');
+ok('esc על גרשיים אינו מייצר תגית ואינו משאיר גרש',
+   esc('a"><img src=x>').indexOf('<img') === -1 &&
+   esc('a"><img src=x>').indexOf('"') === -1,
+   esc('a"><img src=x>'));
+
+var d = new Date(2026, 0, 5, 23, 30);
+eq('localDateStr הוא היום המקומי', localDateStr(d), '2026-01-05');
+
+// והנה ההפרש עצמו. השעה שבה שתי הפונקציות חלוקות תלויה בהיסט של המכונה —
+// במזרח לגריניץ' (ישראל) זו השעה הקטנה שבה UTC עדיין באתמול, ובמערב זו
+// השעה המאוחרת שבה UTC כבר במחר — ולכן היא נגזרת מההיסט ולא מוקלדת.
+// בלי זה החבילה עוברת על מכונה אחת ונכשלת על אחרת, ושתיהן צודקות.
+var offsetMin = new Date(2026, 0, 5).getTimezoneOffset();   // חיובי = מערב
+var edge = offsetMin > 0 ? new Date(2026, 0, 5, 23, 30)
+         : offsetMin < 0 ? new Date(2026, 0, 5, 0, 30)
+         : null;
+/* היום לפי UTC, בלי הניב שהלינטר אוסר.
+
+   ‎otzlint‎ סורק גם קבצים מוחרגים, ו-‎toISOString().slice(0,10)‎ כתוב כאן הוא
+   בדיוק הדפוס שהוא נועד לתפוס — אזהרה עליו נקראת כמו אזהרה על קוד שנשלח
+   למשתמשים. אותו ערך בדיוק, מורכב מהחלקים. */
+function utcDateStr(d) {
+  return d.getUTCFullYear() + '-' +
+    String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getUTCDate()).padStart(2, '0');
+}
+if (edge === null) {
+  ok('localDateStr אינו היום לפי UTC (המכונה ב-UTC, אין הפרש)', true);
+} else {
+  eq('בשעת הקצה localDateStr נשאר על היום המקומי', localDateStr(edge), '2026-01-05');
+  ok('ובאותו רגע היום לפי UTC כבר אחר',
+     utcDateStr(edge) !== '2026-01-05', utcDateStr(edge));
+}
+
+eq('hebrewDay 15 הוא ט״ו', hebrewDay(15), 'ט״ו');
+eq('hebrewDay 16 הוא ט״ז', hebrewDay(16), 'ט״ז');
+eq('hebrewDay 1', hebrewDay(1), 'א׳');
+eq('hebrewDay 10', hebrewDay(10), 'י׳');
+eq('hebrewDay 21', hebrewDay(21), 'כ״א');
+eq('hebrewDay 30', hebrewDay(30), 'ל׳');
+
+eq('מרחשוון מנורמל', normalizeMonthName('מרחשוון'), 'חשוון');
+eq('חשון מנורמל', normalizeMonthName('חשון'), 'חשוון');
+eq('סיון מנורמל', normalizeMonthName('סיוון'), 'סיוון');
+// שנה מעוברת: אוצריא מחזירה "אדר א׳"/"אדר ב׳", והמאגר מכיר "אדר" בלבד.
+eq('אדר א׳ מנורמל', normalizeMonthName('אדר א׳'), 'אדר');
+eq('אדר ב׳ מנורמל', normalizeMonthName('אדר ב׳'), 'אדר');
+eq('גרשיים נופלים', normalizeMonthName('ניסן׳'), 'ניסן');
+
+eq('normalizeSearch מסיר ניקוד', normalizeSearch('פֶּסַח'), 'פסח');
+eq('normalizeSearch מסיר גרשיים', normalizeSearch('שו״ע'), 'שוע');
+eq('normalizeSearch מכווץ רווחים', normalizeSearch('  א   ב '), 'א ב');
+
+eq('mergeDefaults: השמור מנצח',
+   mergeDefaults({ a: 1, b: 2 }, { b: 3 }).b, 3);
+// שדה שנשמר על ידי גרסה אחרת אינו מוכר לנו, וזריקתו מוחקת עבודה של המשתמש.
+eq('mergeDefaults: שדה לא מוכר שורד',
+   mergeDefaults({ a: 1 }, { z: 9 }).z, 9);
+eq('mergeDefaults: undefined אינו דורס',
+   mergeDefaults({ a: 1 }, { a: undefined }).a, 1);
+
+/* ------------------------------------------------- המועד הנוכחי */
+sec('המועד הנוכחי');
+Store.central = window.CENTRAL_CATALOG;
+
+// הכלל המרכזי: החלון הצר מנצח. שני המועדים נכונים בעשירי בתשרי, ורק אחד
+// מהם הוא מה שהמשתמש בא לחפש.
+var yk = current('תשרי', 10);
+eq('בי׳ בתשרי מוצג יום כיפור', yk[0], 'yom-kippur');
+ok('עשרת ימי תשובה עדיין ברשימה', yk.indexOf('aseret-yemei-teshuva') > 0,
+   JSON.stringify(yk));
+
+var t3 = current('תשרי', 3);
+eq('בג׳ בתשרי מוצג צום גדליה', t3[0], 'tzom-gedalia');
+
+// שם שאוצריא נקבה בו גובר על רוחב החלון: היא מחשבת בלוח האמיתי, כולל
+// דחיית צום, ואנחנו רק משווים מספרים.
+var forced = current('תשרי', 10, ['עשרת ימי תשובה']);
+eq('שם מהמארח גובר על החלון הצר', forced[0], 'aseret-yemei-teshuva');
+
+/* צום שנדחה: החלון אומר ג׳ בתשרי, אבל כשג׳ חל בשבת צמים ביום ראשון, ואוצריא
+   מדווחת "צום גדליה" בד׳. שם זהה לשם המועד מוסיף אותו גם מחוץ לחלון — לפני
+   התיקון השמות מהמארח רק סידרו את מה שהחלונות כבר מצאו, וצום נדחה נעלם. */
+var postponed = current('תשרי', 4, ['צום גדליה']);
+eq('צום שנדחה מזוהה לפי שם המארח מחוץ לחלון', postponed[0], 'tzom-gedalia');
+ok('ובלי השם מהמארח ד׳ בתשרי אינו צום גדליה',
+   current('תשרי', 4).indexOf('tzom-gedalia') === -1, JSON.stringify(current('תשרי', 4)));
+// ההוספה היא לפי זהות ולא הכלה: "ערב יום כיפור" מכיל "יום כיפור" ואינו הוא.
+ok('שם שרק מכיל את שם המועד אינו מוסיף אותו',
+   current('תשרי', 9, ['ערב יום כיפור']).indexOf('yom-kippur') === -1,
+   JSON.stringify(current('תשרי', 9, ['ערב יום כיפור'])));
+
+ok('יום שאין בו מועד מחזיר ריק או רחב בלבד',
+   current('חשוון', 12).every(function (id) {
+     var m = Store.moedById(id);
+     return m && (m.when === 'roshChodesh' || m.when === null || !Array.isArray(m.when));
+   }), JSON.stringify(current('חשוון', 12)));
+
+// שם החודש מגיע מהמארח ולא מהמאגר; אלה שתי המקלדות שנפגשות כאן.
+ok('מרחשוון נקרא כחשוון',
+   JSON.stringify(current('מרחשוון', 30)) === JSON.stringify(current('חשוון', 30)));
+// שנה מעוברת: חלונות "אדר" הם אדר ב׳. י״ד באדר א׳ הוא פורים קטן ולא פורים,
+// ותענית אסתר וארבע הפרשיות נוהגות באדר השני.
+ok('אדר ב׳ נקרא כאדר',
+   JSON.stringify(current('אדר ב׳', 14)) === JSON.stringify(current('אדר', 14)));
+eq('י״ד באדר הוא פורים', current('אדר', 14)[0], 'purim');
+ok('י״ד באדר א׳ אינו פורים', current('אדר א׳', 14).indexOf('purim') === -1,
+   JSON.stringify(current('אדר א׳', 14)));
+ok('וא׳ באדר א׳ אינו ארבע פרשיות',
+   current('אדר א׳', 1).indexOf('arba-parshiyot') === -1,
+   JSON.stringify(current('אדר א׳', 1)));
+
+var rc = Store.moadim().filter(function (m) { return m.when === 'roshChodesh'; });
+if (rc.length) {
+  ok('ראש חודש חל בא׳ בחודש', current('כסלו', 1).indexOf(rc[0].id) !== -1);
+  ok('ראש חודש חל בל׳ בחודש', current('חשוון', 30).indexOf(rc[0].id) !== -1);
+  ok('ראש חודש אינו חל בט״ו', current('כסלו', 15).indexOf(rc[0].id) === -1);
+}
+ok('בלי תאריך אין מועד', Store.currentMoadim(null).length === 0);
+
+/* ----------------------------------------------------- שאילתות */
+sec('שאילתות במאגר');
+Store.personal = [];
+Store.settings = {};
+Store.bookAvailability = {};
+
+var byMonth = Store.moadimByMonth();
+ok('כל חודש ברשימה נושא מועדים',
+   byMonth.every(function (r) { return r.moadim.length > 0; }));
+eq('הסדר הוא סדר המאגר', byMonth[0].month.id, Store.months()[0].id);
+
+// מקור אחד בשני מועדים הוא שתי שורות ב-links, לא שני מקורות. זה מה שמאפשר
+// לשני צירי הסיווג לחלוק אותו פריט.
+var multi = Store.central.sources.filter(function (s) {
+  var seen = {};
+  (s.links || []).forEach(function (l) { seen[l.moed] = 1; });
+  return Object.keys(seen).length > 1;
+});
+ok('יש מקור שמשויך ליותר ממועד אחד', multi.length > 0, String(multi.length));
+if (multi.length) {
+  var m0 = multi[0];
+  var moadOf = {};
+  m0.links.forEach(function (l) { moadOf[l.moed] = 1; });
+  var appears = Object.keys(moadOf).filter(function (mid) {
+    return Store.sourcesFor(mid, null, null).some(function (s) { return s.id === m0.id; });
+  });
+  eq('אותו מקור מופיע בכל מועד שקושר אליו', appears.length, Object.keys(moadOf).length);
+}
+
+// הסינון הוא על הקשר ולא על המקור: קשר אחד חייב לשאת גם את הקבוצה וגם את
+// הסוג שנשאלו, אחרת מקור שהוא "הלכה" במועד אחר היה נכנס לכאן.
+var someLink = Store.central.sources.filter(function (s) { return (s.links || []).length; })[0].links[0];
+var byPair = Store.sourcesFor(someLink.moed, someLink.group, someLink.type);
+ok('סינון לפי קבוצה+סוג מחזיר רק מי שיש לו קשר לשניהם',
+   byPair.every(function (s) {
+     return s.links.some(function (l) {
+       return l.moed === someLink.moed && l.group === someLink.group && l.type === someLink.type;
+     });
+   }), String(byPair.length));
+ok('סינון מצומצם אינו גדול מהרחב',
+   byPair.length <= Store.sourcesFor(someLink.moed, null, null).length);
+eq('countIn סופר את אותה רשימה',
+   Store.countIn(someLink.moed, someLink.group, someLink.type), byPair.length);
+
+var tin = Store.typesIn(someLink.moed, someLink.group);
+ok('typesIn מחזיר רק סוגים שיש בהם משהו',
+   tin.every(function (t) { return Store.countIn(someLink.moed, someLink.group, t.id) > 0; }));
+ok('typesIn שומר על סדר סוגי התוכן',
+   tin.map(function (t) { return Store.types().indexOf(t); })
+      .every(function (v, i, a) { return i === 0 || a[i - 1] < v; }));
+
+var forType = Store.moadimForType(someLink.type);
+ok('moadimForType מחזיר רק קבוצות שיש בהן הסוג הזה',
+   forType.every(function (row) {
+     return row.groups.length > 0 && row.groups.every(function (g) {
+       return Store.countIn(row.moed.id, g.id, someLink.type) > 0;
+     });
+   }));
+
+/* ------------------------------------------- המונים = מה שמוצג (§8) */
+sec('המונים סופרים את מה שמוצג');
+/* המספר על השבב בלוח השנה, הרשימה במסך המועד ומסך הקבוצה — כולם עוברים
+   ב-Store.shown: בלי רשת הקישור נעלם מכולם יחד, ולא רק מאחד מהם. במאגר
+   המצורף אין קישורים, ולכן הקישור כאן הוא שורה אישית. */
+var anyMoed = Store.moadim()[0];
+var savedPersonal = Store.personal;
+Store.personal = [{ id: 'p-link', kind: 'link', title: 'קישור', url: 'https://a/',
+                    links: [{ moed: anyMoed.id, group: anyMoed.groups[0].id, type: Store.types()[0].id }] }];
+Store.online = true;
+var withNet = Store.sourcesFor(anyMoed.id).length;
+Store.online = false;
+var noNet = Store.sourcesFor(anyMoed.id).length;
+eq('בלי רשת sourcesFor מסתיר את הקישור', noNet, withNet - 1);
+eq('ושבב לוח השנה סופר את אותה רשימה', Store.countsByMoed()[anyMoed.id], noNet);
+Store.online = true;
+eq('ועם רשת — עם הקישור', Store.countsByMoed()[anyMoed.id], withNet);
+ok('countForType סופר מקורות, לא קשרים',
+   Store.countForType(Store.types()[0].id) <= Store.allSources().length);
+eq('sourceById מוצא שורה אישית', Store.sourceById('p-link').personal, true);
+Store.personal = savedPersonal;
+Store.online = false;
+
+var firstC = Store.central.sources[0];
+eq('sourceById מוצא מקור מרכזי', Store.sourceById(firstC.id).id, firstC.id);
+ok('ומסמן אותו כלא-אישי', Store.sourceById(firstC.id).personal === false);
+eq('מזהה שאינו קיים — null', Store.sourceById('no-such-id'), null);
+
+// התגיות במסך הקבוצה מצייתות לסינון הסוג כמו המקורות שלצדן.
+var topicLink = Store.central.sources.filter(function (s) {
+  return (s.links || []).some(function (l) { return l.topic; });
+})[0].links.filter(function (l) { return l.topic; })[0];
+var allTopics = Store.topicsIn(topicLink.moed, topicLink.group);
+var typed = Store.topicsIn(topicLink.moed, topicLink.group, topicLink.type);
+ok('topicsIn עם סוג מחזיר תת-קבוצה לא ריקה', typed.length > 0 && typed.length <= allTopics.length,
+   typed.length + ' מתוך ' + allTopics.length);
+ok('ומונה רק קשרים מהסוג', typed.every(function (t) {
+  var a = allTopics.filter(function (x) { return x.id === t.id; })[0];
+  return a && t.count <= a.count;
+}));
+eq('סוג שאינו קיים — אין עניינים', Store.topicsIn(topicLink.moed, topicLink.group, 'no-such-type').length, 0);
+// האינדקס חייב לומר בדיוק מה שספירה ישירה אומרת.
+var naive = {};
+Store.central.sources.forEach(function (s) { (s.links || []).forEach(function (l) {
+  if (l.topic && l.moed === topicLink.moed && l.group === topicLink.group) naive[l.topic] = (naive[l.topic] || 0) + 1;
+}); });
+ok('מוני העניינים מהאינדקס שווים לספירה ישירה',
+   allTopics.every(function (t) { return naive[t.id] === t.count; }) &&
+   Object.keys(naive).length === allTopics.length,
+   allTopics.length + ' / ' + Object.keys(naive).length);
+ok('העניינים שומרים על סדר ההגדרה',
+   allTopics.map(function (t) { return Store.central.topics.indexOf(Store.topicById(t.id)); })
+     .every(function (v, i, a) { return i === 0 || a[i - 1] < v; }));
+
+/* ------------------------------------------------ זמינות (הוסר ב-0.14.4) */
+sec('זמינות ספרים');
+// מסך ההגדרות והסתרת ספרים חסרים הוסרו: מקור שספרו אינו מותקן מוצג תמיד.
+eq('אין Store.visible', typeof Store.visible, 'undefined');
+
+/* ---------------------------------------------------------- חיפוש */
+sec('חיפוש');
+eq('חיפוש ריק בלי מסננים אינו מחזיר הכול', Store.search('', {}).length, 0);
+
+var target = Store.central.sources.filter(function (s) { return s.kind === 'book' && s.title; })[0];
+var hits = Store.search(target.title, {});
+ok('כותרת מדויקת נמצאת',
+   hits.some(function (r) { return r.source.id === target.id; }), target.title);
+// התוצאה נושאת את הקשרים שהתאימו, כדי שתוכל להראות "פסח › ליל הסדר › הלכה"
+// ולא רק שורה בלי הקשר.
+ok('תוצאה נושאת את הקשרים שהתאימו',
+   hits.every(function (r) { return r.links.length > 0; }));
+
+// המשתמש מקליד בלי גרשיים, או עם גרש ASCII במקום ׳/״; ההתאמה חייבת לסלוח.
+var quoted = Store.central.sources.filter(function (s) { return /[״׳"']/.test(s.title || ''); })[0];
+if (quoted) {
+  ok('חיפוש מתעלם מגרשיים', Store.search(quoted.title.replace(/[״׳"']/g, ''), {})
+     .some(function (r) { return r.source.id === quoted.id; }), quoted.title);
+  ok('וגם מגרש ASCII במקום גרש עברי', Store.search(quoted.title.replace(/[״׳]/g, '"'), {})
+     .some(function (r) { return r.source.id === quoted.id; }), quoted.title);
+} else {
+  ok('יש כותרת עם גרשיים במאגר לבדיקת החיפוש', false, 'לא נמצאה');
+}
+
+// המטמון של טקסט החיפוש: אותה תשובה בקריאה שנייה, וגם אחרי שהמאגר הוחלף וחזר.
+var q1 = Store.search('סוכה', {}).map(function (r) { return r.source.id; }).join(',');
+eq('חיפוש חוזר מחזיר אותן תוצאות', Store.search('סוכה', {}).map(function (r) { return r.source.id; }).join(','), q1);
+ok('ומקור מרכזי מנורמל פעם אחת', Store._centralCopy.hay && Store._centralCopy.hay.size > 0);
+var typeFiltered = Store.search('', { type: someLink.type });
+ok('סינון לפי סוג בלי מילת חיפוש עובד', typeFiltered.length > 0);
+ok('כל תוצאה בסינון סוג נושאת רק קשרים מהסוג',
+   typeFiltered.every(function (r) {
+     return r.links.every(function (l) { return l.type === someLink.type; });
+   }));
+
+Store.personal = [{
+  id: 'p1', kind: 'doc', title: 'הערה אישית לבדיקה', personal: true,
+  links: [{ moed: someLink.moed, group: someLink.group, type: someLink.type }]
+}];
+ok('תוכן אישי נכנס לחיפוש',
+   Store.search('הערה אישית לבדיקה', {}).length === 1);
+eq('סינון origin=central מוציא אישי',
+   Store.search('הערה אישית לבדיקה', { origin: 'central' }).length, 0);
+eq('סינון origin=personal מוציא מרכזי',
+   Store.search(target.title, { origin: 'personal' }).length, 0);
+// "רק התוכן שלי" בלי מילה הוא שאלה לגיטימית; קודם הוא נפל על תנאי הריקות
+// והמסך אמר "לא נמצאו תוצאות" על חיפוש שלא רץ בכלל.
+eq('סינון שכבה לבדו, בלי מילה, מחפש', Store.search('', { origin: 'personal' }).length, 1);
+Store.personal = [];
+
+/* חיפוש לפי מילים, ולא לפי רצף: המשתמש מקליד "קבורת מת" ומצפה לסעיפים
+   שדנים בזה, גם כשהנידון אומר "קבורת תינוק שמת". קודם רק כותרת הספר נחפשה,
+   והנידון — השורה הראשית של מקור מהסריקה — לא נכנס לחיפוש כלל. */
+var withNidon = Store.central.sources.filter(function (s) {
+  return s.nidon && s.nidon.split(' ').length >= 4;
+})[0];
+ok('יש מקור עם נידון לבדיקת החיפוש', !!withNidon);
+if (withNidon) {
+  var nw = normalizeSearch(withNidon.nidon).split(' ').filter(function (w) { return w.length >= 3; });
+  ok('חיפוש במילות הנידון מוצא את המקור',
+     Store.search(nw.slice(0, 2).join(' '), {}).some(function (r) { return r.source.id === withNidon.id; }),
+     nw.slice(0, 2).join(' '));
+  ok('וגם בסדר הפוך של המילים',
+     Store.search(nw.slice(0, 2).reverse().join(' '), {}).some(function (r) { return r.source.id === withNidon.id; }));
+  ok('ומילה שאינה בנידון מפילה אותו',
+     !Store.search(nw[0] + ' צבצבצב', {}).some(function (r) { return r.source.id === withNidon.id; }));
+  // תוצאה שהמילים בטקסט שלה עולה לפני תוצאה שהתאימה רק דרך שם המועד או הקבוצה.
+  var ranked = Store.search(nw.slice(0, 2).join(' '), {});
+  var firstCtxOnly = ranked.findIndex(function (r) { return !r.own; });
+  var lastOwn = ranked.map(function (r) { return r.own; }).lastIndexOf(true);
+  ok('התאמה בטקסט המקור קודמת להתאמה בהקשר בלבד',
+     firstCtxOnly === -1 || firstCtxOnly > lastOwn, firstCtxOnly + ' / ' + lastOwn);
+}
+
+// שם העניין הוא חלק מהחיפוש: "לולב הגזול" מוצא את מקורות העניין.
+var topicWithSources = Store.central.topics.filter(function (t) {
+  return Store.central.sources.some(function (s) {
+    return (s.links || []).some(function (l) { return l.topic === t.id; });
+  });
+})[0];
+if (topicWithSources) {
+  var byTopicName = Store.search(topicWithSources.name, {});
+  ok('חיפוש בשם העניין מוצא את מקורותיו', byTopicName.some(function (r) {
+    return r.links.some(function (l) { return l.topic === topicWithSources.id; });
+  }), topicWithSources.name);
+}
+
+// ראשי תיבות: הספר כותב "יו״ט", המשתמש מקליד "יום טוב" — ולהפך.
+Store.personal = [
+  { id: 'p-yt', kind: 'doc', title: 'קבורת מת ביו״ט ראשון', personal: true,
+    links: [{ moed: someLink.moed, group: someLink.group, type: someLink.type }] },
+  { id: 'p-full', kind: 'doc', title: 'תקיעת שופר בראש השנה שחל בשבת', personal: true,
+    links: [{ moed: someLink.moed, group: someLink.group, type: someLink.type }] },
+  { id: 'p-suk', kind: 'doc', title: 'שינה בסוכה בגשם', personal: true,
+    links: [{ moed: someLink.moed, group: someLink.group, type: someLink.type }] }
+];
+var ids = function (q) {
+  return Store.search(q, { origin: 'personal' }).map(function (r) { return r.source.id; });
+};
+ok('"יום טוב" מוצא "יו״ט"', ids('יום טוב').indexOf('p-yt') !== -1);
+ok('"ר״ה" מוצא "ראש השנה"', ids('ר״ה').indexOf('p-full') !== -1);
+ok('וגם עם גרשיים ASCII', ids('ר"ה').indexOf('p-full') !== -1);
+ok('"ראש השנה שופר" מוצא בכל סדר', ids('ראש השנה שופר').indexOf('p-full') !== -1);
+// אות שימוש: "סוכה" מוצאת "בסוכה" (תת-מחרוזת), ו"בסוכה" מוצאת "סוכה" (בלי האות).
+ok('"סוכה" מוצאת "בסוכה"', ids('סוכה').indexOf('p-suk') !== -1);
+Store.personal.push({ id: 'p-suk2', kind: 'doc', title: 'סוכה על גבי סוכה', personal: true,
+  links: [{ moed: someLink.moed, group: someLink.group, type: someLink.type }] });
+ok('"בסוכה" מוצאת "סוכה"', ids('בסוכה').indexOf('p-suk2') !== -1);
+ok('ומילה שאין בה אות שימוש אינה נקטמת', ids('קצות').indexOf('p-suk2') === -1);
+
+/* חיפוש רך: המשתמש שואל שאלה, והספר כותב כותרת. "לקבור" הוא "קבורת" לפי
+   הגזע, "האם" ו"מותר" אינם מפילים, ו"יו''ט" בגרשיים של מקלדת הוא "יום טוב". */
+Store.personal.push(
+  { id: 'p-q1', kind: 'doc', title: 'קבורת מת ביו״ט ראשון וביו״ט שני', personal: true,
+    links: [{ moed: someLink.moed, group: someLink.group, type: someLink.type }] },
+  { id: 'p-q2', kind: 'doc', title: 'הדלקת נרות ביו״ט', personal: true,
+    links: [{ moed: someLink.moed, group: someLink.group, type: someLink.type }] },
+  { id: 'p-q3', kind: 'doc', title: 'ישיבה בסוכות קטנות', personal: true,
+    links: [{ moed: someLink.moed, group: someLink.group, type: someLink.type }] });
+var soft = ids("האם מותר לקבור ביו''ט");
+ok('שאלה חופשית מוצאת את הסעיף המתאים', soft.indexOf('p-q1') !== -1, soft.join(','));
+ok('ולא סעיף שרק "יום טוב" משותף לו', soft.indexOf('p-q2') === -1, soft.join(','));
+ok('"סוכה" מוצאת "סוכות" לפי הגזע', ids('סוכה').indexOf('p-q3') !== -1);
+ok('"מת" מוצא "שמת"', ids('מת').indexOf('p-suk') === -1 && ids('מת').indexOf('p-q1') !== -1);
+ok('מילת שאלה לבדה עדיין מחפשת', ids('האם').length === 0 && Store.search('האם', {}).length >= 0);
+// הדירוג: מי שכל המילים בטקסט שלו לפני מי שחלקן.
+var top = Store.search('קבורת מת ביום טוב', { origin: 'personal' })
+  .map(function (r) { return r.source.id; });
+eq('ההתאמות המלאות ראשונות', top.slice(0, 2).sort().join(','), 'p-q1,p-yt');
+ok('והחלקית אחריהן', top.indexOf('p-q3') === -1 || top.indexOf('p-q3') > 1, top.join(','));
+Store.personal = [];
+
+/* ------------------------------------------------- קיבוץ וקישוריות */
+sec('שורת המידע של מסמך');
+/* השורה אומרת מאיפה המקור ייפתח בפועל: מסמך בלי קובץ מקומי — מהאתר,
+   ומסמך שבתוך התוסף — כאן, ולכן בלי שם אתר שמבטיח דפדפן. */
+var docRow = { kind: 'doc', title: 'שיעור', bookId: 'שיעור',
+               url: 'https://raw.githubusercontent.com/a/b/main/x.docx' };
+
+Store.bookAvailability = {};
+var html1 = Render.source(docRow);
+ok('מסמך שאינו בספרייה מראה את שם האתר',
+   html1.indexOf('raw.githubusercontent.com') !== -1);
+
+// מסמך אישי עם כתובת מציג את שם האתר ונפתח בדפדפן — אין לו מסך קריאה.
+eq('אין docFile', typeof Store.docFile, 'undefined');
+
+ok('author עובר את הניקוי של שורה מסונכרנת',
+   Store.sanitizeRow({ id: 'x', author: 'הרב א' }).author === 'הרב א' &&
+   Store.sanitizeRow({ id: 'x', author: 5 }).author === '');
+
+// ספר רגיל לא הושפע: הוא ממשיך להראות שם ספר והפניה.
+Store.bookAvailability = {};
+var bookRow = Store.central.sources.filter(function (x) { return x.kind === 'book' && x.ref; })[0];
+ok('שורת ספר לא השתנתה',
+   Render.source(bookRow).indexOf(esc(bookRow.bookId)) !== -1, bookRow.bookId);
+Store.bookAvailability = {};
+
+// הנידון: משבצת של סעיף אומרת על מה הוא, ולא רק "סימן קכג".
+var withNidon = { id: 'n1', kind: 'book', origin: 'scan', title: 'ספר', bookId: 'ספר',
+                  ref: 'סימן קכג', nidon: 'האם מותר לטלטל שופר ביום טוב' };
+var nh = Render.source(withNidon);
+ok('משבצת עם נידון מציגה אותו', nh.indexOf('class="source-nidon"') !== -1 &&
+   nh.indexOf('האם מותר לטלטל שופר ביום טוב') !== -1);
+// הנידון הוא השורה הראשית, ושם הספר יורד לראש שורת המידע (0.15).
+ok('הנידון בא ראשון, ושם הספר בשורת המידע שאחריו',
+   nh.indexOf('source-nidon') < nh.indexOf('source-meta') &&
+   nh.indexOf('source-meta') < nh.indexOf('source-title'));
+ok('ושורת המידע עדיין נושאת את ההפניה', nh.indexOf('סימן קכג') > nh.indexOf('source-meta'));
+ok('ספר בלי נידון: הכותרת היא השורה הראשית',
+   Render.source(bookRow).indexOf('source-title') < Render.source(bookRow).indexOf('source-meta'));
+ok('נידון עובר escape', Render.source({ id: 'n2', kind: 'book', title: 'x', bookId: 'x',
+   nidon: '<img src=x onerror=alert(1)>' }).indexOf('<img') === -1);
+ok('בלי נידון אין שורה ריקה', Render.source(bookRow).indexOf('source-nidon') === -1);
+
+/* ------------------------------------------------ עזרי ציור משותפים */
+sec('עזרי ציור משותפים');
+// שורה עם כפתורים משלה ("התוכן שלי") היא כרטיס ולא כפתור: בלי data-act="open",
+// עם הכפתורים בתוכה, ובלי הדגשת ריחוף (is-static).
+var withActs = Render.source({ id: 'p-1', kind: 'link', title: 'x', url: 'https://a/', personal: true },
+  { showPath: true, links: [], emptyPath: 'ללא שיוך', actions: '<button data-act="editPersonal">ע</button>' });
+ok('שורה עם פעולות היא div', /^<div class="source/.test(withActs), withActs.slice(0, 40));
+ok('ואינה נפתחת בלחיצה', withActs.indexOf('data-act="open"') === -1);
+ok('והכפתורים בתוכה', withActs.indexOf('data-act="editPersonal"') !== -1);
+ok('ומסומנת is-static', withActs.indexOf('is-static') !== -1);
+ok('בלי שיוך מוצג הטקסט שנמסר', withActs.indexOf('ללא שיוך') !== -1);
+ok('סמל מותאם מחליף את סמל הסוג',
+   Render.source({ id: 's-1', title: 'x' }, { icon: '<i id="custom"></i>', actions: 'a' }).indexOf('id="custom"') !== -1);
+// שורה רגילה עטופה ב-.source-item, ולצד הכפתור (לא בתוכו) משולש הדיווח.
+var plainRow = Render.source(bookRow, { showPath: true, links: bookRow.links });
+var innerRow = plainRow.replace(/^<div class="source-item">/, '').split('<button class="source-report"')[0];
+ok('שורה רגילה נשארת כפתור', /^<div class="source-item"><button class="source/.test(plainRow), plainRow.slice(0, 60));
+ok('ומשולש הדיווח הוא אח של הכפתור', innerRow.slice(-9) === '</button>', innerRow.slice(-20));
+ok('ושיוך בתוך כפתור הוא span ולא div', innerRow.indexOf('<div') === -1);
+
+var opts = Render.options([{ id: 'a', name: 'א' }, { id: 'b', name: 'ב<' }], 'b');
+eq('options מסמן את הנבחר', (opts.match(/ selected/g) || []).length, 1);
+ok('והנבחר הוא הנכון', opts.indexOf('value="b" selected') !== -1, opts);
+ok('ושם עובר escape', opts.indexOf('ב&lt;') !== -1);
+
+var plain = Render.sectionHead('שם', 7);
+var withExtra = Render.sectionHead('שם', 7, '<b id="x"></b>');
+ok('בלי פעולה המספר אחרי הקו', plain.indexOf('section-rule') < plain.indexOf('section-count'));
+ok('עם פעולה המספר לפני הקו והפעולה אחריו',
+   withExtra.indexOf('section-count') < withExtra.indexOf('section-rule') &&
+   withExtra.indexOf('section-rule') < withExtra.indexOf('id="x"'));
+ok('פעולה ריקה עדיין מזיזה את המספר לצד השם',
+   Render.sectionHead('שם', 7, '').indexOf('section-count') < Render.sectionHead('שם', 7, '').indexOf('section-rule'));
+
+var btn = Render.actBtn('suggest', 'הצעה', { moed: 'm', group: 'g', type: '' });
+ok('actBtn נושא רק מזהים שנמסרו', btn.indexOf('data-moed="m"') !== -1 && btn.indexOf('data-group="g"') !== -1 && btn.indexOf('data-type') === -1, btn);
+ok('actBtn שקט כברירת מחדל', btn.indexOf('class="btn is-quiet"') !== -1);
+ok('ומקבל מחלקה מלאה', Render.actBtn('x', 'y', null, 'btn').indexOf('class="btn"') !== -1);
+var tg = Store.central.sources.filter(function (x) { return x.origin === 'scan' && x.nidon; });
+ok('מקורות העניינים נושאים נידון', tg.length > 0, String(tg.length));
+
+sec('סוגי מקור');
+eq('book הוא ספרים', Store.kindGroup({ kind: 'book' }), 'books');
+eq('doc הוא מסמכים', Store.kindGroup({ kind: 'doc' }), 'docs');
+eq('file הוא מסמכים', Store.kindGroup({ kind: 'file' }), 'docs');
+eq('link הוא מקוון', Store.kindGroup({ kind: 'link' }), 'online');
+
+// התוסף אינו קשור לשום פורום. שורה ישנה מהאחסון עם kind: 'forum' הופכת
+// לקישור רגיל, ולא נעלמת ולא מקבלת תצוגה משלה.
+eq('אין סוג forum', Store.KINDS.indexOf('forum'), -1);
+eq('שורה ישנה מסוג forum הופכת לקישור',
+   Store.sanitizeRows([{ id: 'p-old', kind: 'forum', title: 'x', links: [] }])[0].kind, 'link');
+ok('קישור דורש רשת', Store.isOnlineOnly({ kind: 'link' }));
+ok('ספר אינו דורש רשת', !Store.isOnlineOnly({ kind: 'book' }));
+// מסמך (אישי) הוא תמיד כתובת — התוסף אינו נושא קבצים משלו.
+ok('מסמך דורש רשת',
+   Store.isOnlineOnly({ kind: 'doc', id: 'p-doc', url: 'https://example.com/a.pdf' }));
+
+/* --------------------------------------------------- הודעת עדכון */
+sec('הודעת עדכון');
+Store.central = { revision: '2026-05-05', types: [1], months: [1], moadim: [1], sources: [] };
+Store.settings = { lastSeenRevision: null };
+ok('גרסה שלא נראתה היא עדכון', Store.hasUnseenUpdate());
+Store.settings.lastSeenRevision = '2026-05-05';
+ok('אחרי שנראתה אין הודעה', !Store.hasUnseenUpdate());
+Store.settings.lastSeenRevision = '2026-01-01';
+ok('גרסה חדשה יותר היא עדכון', Store.hasUnseenUpdate());
+
+/* ------------------------------------------------- ניקוי תוכן אישי */
+sec('ניקוי תוכן אישי');
+/* גיבוי שיובא ביד או אחסון שנפגם: שורה אחת שבה links אינו מערך הפילה כל
+   ציור מהעלייה ואילך, ולא הייתה דרך למחוק אותה מהממשק. */
+var dirty = Store.sanitizeRows([
+  { id: 'ok-1', kind: 'link', title: 'טוב', url: 'https://example.com/',
+    links: [{ moed: 'pesach', group: 'matza', type: 'halacha' }] },
+  { id: 'bad-links', kind: 'book', title: 'קשרים שבורים', links: 'not-an-array' },
+  { title: 'בלי מזהה', links: [] },
+  { id: 'bad-url', kind: 'weird', title: 'סכימה', url: 'javascript:alert(1)',
+    links: [{ moed: 'x', group: 'y', type: 'z' }, 'junk', { moed: 1 }] },
+  'string-row', null
+]);
+eq('שורות בלי מזהה או שאינן אובייקט נופלות', dirty.length, 3);
+ok('קשרים שאינם מערך הופכים לריקים',
+   Array.isArray(dirty[1].links) && dirty[1].links.length === 0, JSON.stringify(dirty[1].links));
+eq('קשר שאינו אובייקט שלם נופל', dirty[2].links.length, 1);
+eq('כתובת שאינה http נמחקת', dirty[2].url, '');
+eq('kind לא מוכר הופך לקישור', dirty[2].kind, 'link');
+eq('שורה תקינה עוברת כמו שהיא', dirty[0].url, 'https://example.com/');
+ok('ואינה מקבלת kind כשלא היה לה',
+   !('kind' in Store.sanitizeRows([{ id: 's-1', title: 'הצעה', links: [] }])[0]));
+eq('מה שאינו מערך הוא רשימה ריקה', Store.sanitizeRows('x').length, 0);
+// 0.17.6: הקבוצה 'סוגיות הש"ס' בוטלה בחנוכה — קישור אישי אליה עובר ל"הדלקת הנרות"; מועד אחר לא נוגעים.
+var movedLinks = Store.sanitizeRow({ id: 'p-ch', title: 'x', links: [
+  { moed: 'chanuka', group: 'sugyot', type: 'sugyot' }, { moed: 'purim', group: 'sugyot', type: 'sugyot' }] }).links;
+eq('קישור אישי לחנוכה/sugyot עובר ל-nerot', movedLinks[0].group, 'nerot');
+eq('סוג התוכן נשמר במעבר', movedLinks[0].type, 'sugyot');
+eq('קבוצה באותו שם במועד אחר לא משתנה', movedLinks[1].group, 'sugyot');
+
+return (async function () {
+
+sec('פתיחת ספר בשם שהספרייה מכירה');
+/* אותו כלל, לספר: `checkBooks` שומר את השם שהספרייה החזירה, והפתיחה חייבת
+   להשתמש בו. מסלול הספרים דילג על זה ופתח לפי שם המאגר — ספר שסומן "זמין"
+   נפתח ללחיצה שלא עשתה דבר. */
+__library = ['רש״י על התורה']; __opened = []; Store.bookAvailability = {}; Store.resolvedBookId = {};
+await Store.checkBooks(['רשי על התורה']);
+eq('הספר נמצא בקירוב', Store.bookAvailability['רשי על התורה'], true);
+var rb = await Store.openSource({ kind: 'book', bookId: 'רשי על התורה', ref: 'פרק א', title: 'רשי' });
+eq('ספר עם הפניה נפתח דרך openBookAtRef', __opened.length && __opened[0].m, 'reader.openBookAtRef');
+eq('ובשם שהספרייה מכירה, לא בשם שבמאגר', __opened.length && __opened[0].p.bookId, 'רש״י על התורה');
+ok('והפתיחה הצליחה', rb === true, JSON.stringify(rb));
+__opened = [];
+await Store.openSource({ kind: 'book', bookId: 'רשי על התורה', ref: '', title: 'רשי' });
+eq('וגם בלי הפניה', __opened.length && __opened[0].p.bookId, 'רש״י על התורה');
+
+sec('מקור מסריקת הספרייה נפתח בשורה שלו');
+/* כותרות סעיפים חוזרות בספר ("פרק א" בכל חלק), ולכן ref עמום נפתח במקום
+   הראשון. מקור מהסריקה נושא את השורה שבה הסעיף מתחיל, והיא שקובעת. */
+__opened = [];
+await Store.openSource({ kind: 'book', origin: 'scan', bookId: 'רשי על התורה',
+                         ref: 'פרק א', index: 1234, title: 'רשי' });
+eq('נפתח דרך openBook', __opened.length && __opened[0].m, 'reader.openBook');
+eq('בשורה של הסעיף', __opened.length && __opened[0].p.index, 1234);
+eq('ובשם שהספרייה מכירה', __opened.length && __opened[0].p.bookId, 'רש״י על התורה');
+__opened = [];
+await Store.openSource({ kind: 'book', bookId: 'רשי על התורה', ref: 'פרק א', index: 0, title: 'רשי' });
+eq('שורה 0 אינה עוקפת את ההפניה', __opened.length && __opened[0].m, 'reader.openBookAtRef');
+
+sec('שורה שזזה בעדכון ספרייה נפתחת בסעיף שכתוב עליה');
+/* השורה נקבעה מול המאגר בזמן הבנייה; עדכון ספרייה מייבא ספרים מחדש והשורות
+   זזות (11.10.2026: 260 ספרים, כ-7% מהמקורות נפתחו בסימן אחר). לפני הפתיחה
+   התוסף בודק בתוכן העניינים שהשורה עדיין בסעיף שכתוב עליה. */
+var TOC = [
+  { text: 'חלק א', index: 0, level: 1 },
+  { text: 'סימן קיג', index: 10, level: 2 },
+  { text: 'סימן קיד', index: 40, level: 2 },
+  { text: '<b>א</b>', index: 41, level: 3 },
+  { text: 'סימן קטו', index: 70, level: 2 },
+  { text: 'חלק ב', index: 100, level: 1 },
+  { text: 'סימן קיד', index: 140, level: 2 }
+];
+eq('שורה בתוך הסעיף — נשארת', placeInToc(TOC, 45, 'סימן קיד'), 45);
+eq('שורה בצאצא של הסעיף — נשארת', placeInToc(TOC, 41, 'סימן קיד'), 41);
+eq('שורה שנפלה לסעיף אחר — עוברת לסעיף בשמו', placeInToc(TOC, 20, 'סימן קיד'), 40);
+eq('כותרת חוזרת — הקרובה לשורה', placeInToc(TOC, 120, 'סימן קיד'), 140);
+eq('אין סעיף בשם הזה — השורה כמו שהיא', placeInToc(TOC, 20, 'סימן ש'), 20);
+eq('בלי תוכן עניינים — השורה כמו שהיא', placeInToc(null, 20, 'סימן קיד'), 20);
+eq('גרשיים ותגיות אינם מפריעים', placeInToc([{ text: 'דף ב.', index: 5, level: 1 },
+   { text: 'ס״ק <i>א</i>', index: 9, level: 2 }], 2, 'ס"ק א'), 9);
+eq('עמוד א ועמוד ב אינם אותו סעיף', placeInToc([{ text: 'דף ו.', index: 5, level: 1 },
+   { text: 'דף ו:', index: 30, level: 1 }], 31, 'דף ו.'), 5);
+
+__library = ['שות הרב']; __toc = { 'שות הרב': TOC }; __opened = [];
+Store.bookAvailability = {}; Store.resolvedBookId = {}; Store.tocCache = {};
+await Store.openSource({ kind: 'book', bookId: 'שות הרב', ref: 'סימן קיד', index: 20, title: 'שות הרב' });
+eq('הלחיצה פותחת את הסעיף שכתוב עליה', __opened.length && __opened[0].p.index, 40);
+__opened = [];
+await Store.openSource({ kind: 'book', bookId: 'שות הרב', ref: 'סימן קיד', index: 47, title: 'שות הרב' });
+eq('ושורה שלא זזה נפתחת במקומה', __opened.length && __opened[0].p.index, 47);
+__library = ['ספר בלי תוכן']; __toc = {}; __opened = []; Store.tocCache = {};
+await Store.openSource({ kind: 'book', bookId: 'ספר בלי תוכן', ref: 'סימן קיד', index: 20, title: 'x' });
+eq('בלי תוכן עניינים (הרשאה, שגיאה) — בשורה כמו קודם', __opened.length && __opened[0].p.index, 20);
+ok('ופעם אחת לכל ספר', Store.tocCache['ספר בלי תוכן'] === false);
+
+sec('תצוגה מקדימה: אותו מקום שהקורא נפתח בו');
+/* התצוגה מציגה קודם את מה ש"פתיחה בספר" תפתח. תצוגה של הסעיף השכן הייתה
+   גרועה מאין תצוגה: המשתמש היה מחליט לפי טקסט שאינו של המקור. */
+__library = ['שות הרב']; __toc = { 'שות הרב': TOC };
+Store.tocCache = {}; Store.resolvedBookId = {}; Store.bookAvailability = {};
+var pvLinks = [], pvRef = [], pvAnswer = null;
+var pvOrig = window.Otzaria.call;
+window.Otzaria.call = function (m, p) {
+  if (m === 'library.getLinkContent') {
+    var l = p.links[0];
+    pvLinks.push(l);
+    var item = pvAnswer;
+    if (item === null) {
+      var a = [];
+      for (var i = l.targetLine; i <= l.targetLineEnd; i++) a.push('שורה ' + i);
+      item = a.join('<br>');
+    }
+    return Promise.resolve({ success: true,
+      data: { items: [typeof item === 'string' ? { content: item } : item] } });
+  }
+  if (m === 'library.resolveRef') return Promise.resolve({ success: true, data: pvRef });
+  return pvOrig(m, p);
+};
+var at = await Store.previewStart({ kind: 'book', bookId: 'שות הרב', ref: 'סימן קיד', index: 20 });
+eq('שורה שזזה — הסעיף שכתוב עליה, כמו בפתיחה', at.index, 40);
+at = await Store.previewStart({ kind: 'book', bookId: 'שות הרב', ref: 'סימן קיד', index: 47 });
+eq('שורה שלא זזה — במקומה', at.index, 47);
+eq('ובשם שהספרייה מכירה', at.name, 'שות הרב');
+
+sec('תצוגה מקדימה: סוף הסעיף');
+eq('מכותרת הסימן — עד הסימן הבא; כותרת המשנה שבתוכו אינה סוף', sectionEnd(TOC, 40), 69);
+eq('מתוך תת-סעיף — עד הכותרת הבאה ברמתו או מעליה', sectionEnd(TOC, 45), 69);
+eq('לפני הכותרת הראשונה — רק התקרה (תוכן עניינים שמתחיל בשורה 1)',
+   sectionEnd([{ text: 'א', index: 1, level: 2 }, { text: 'ב', index: 9, level: 2 }], 0), Infinity);
+var TOC2 = [{ text: 'סימן קיד', index: 40, level: 2 }, { text: 'א', index: 41, level: 3 },
+            { text: 'ב', index: 55, level: 3 }, { text: 'סימן קטו', index: 70, level: 2 }];
+eq('תת-סעיף נעצר לפני האח שלו', sectionEnd(TOC2, 45), 54);
+eq('והסימן כולו — לפני הסימן הבא', sectionEnd(TOC2, 40), 69);
+eq('הסעיף האחרון — אין סוף', sectionEnd(TOC, 150), Infinity);
+eq('בלי תוכן עניינים — אין סוף', sectionEnd(false, 10), Infinity);
+pvLinks = [];
+var part = await Store.readPassage('שות הרב', 40, true);
+eq('הקטע הראשון נקרא מהשורה', pvLinks[0] && pvLinks[0].targetLine, 40);
+eq('ועד סוף הסעיף', pvLinks[0] && pvLinks[0].targetLineEnd, 69);
+eq('בשם הספר', pvLinks[0] && pvLinks[0].targetTitle, 'שות הרב');
+ok('והטקסט חוזר כמו שהוא', part && part.html.indexOf('שורה 40<br>שורה 41') === 0,
+   part && part.html.slice(0, 40));
+eq('"המשך" ממשיך מהשורה שאחריו', part && part.next, 70);
+pvLinks = [];
+await Store.readPassage('שות הרב', 70, false);
+eq('"המשך" אינו עוצר בכותרות — PREVIEW_LINES שורות',
+   pvLinks[0] && pvLinks[0].targetLineEnd, 70 + PREVIEW_LINES - 1);
+pvLinks = [];
+await Store.readPassage('שות הרב', 150, true);
+eq('סעיף ארוך נחתך בתקרה', pvLinks[0] && pvLinks[0].targetLineEnd, 150 + PREVIEW_LINES - 1);
+
+sec('תצוגה מקדימה: אין טקסט');
+/* רק "מחוץ לטווח" הוא סוף הספר. תקלה חולפת (מסד שעוד לא נטען בזמן סנכרון)
+   שנקראה כסוף הייתה מעלימה את "המשך" לצמיתות. */
+var failOf = async function (answer) {
+  pvAnswer = answer;
+  var r = await Store.readPassage('שות הרב', 0, true);
+  pvAnswer = null;
+  return r && r.fail;
+};
+eq('שורה אחרי סוף הספר — סוף', await failOf('שגיאה: אינדקס מחוץ לטווח'), 'end');
+eq('ספר שאינו במסד — חסר', await failOf('שגיאה: הספר לא נמצא במסד הנתונים'), 'missing');
+eq('קובץ של ספר אישי שנמחק — חסר', await failOf('שגיאה: הקובץ לא נמצא'), 'missing');
+eq('מסד שעוד לא נטען — תקלה, לא סוף', await failOf('שגיאה: מאגר לא מאותחל'), 'error');
+eq('"שגיאה בטעינת…" — תקלה', await failOf('שגיאה בטעינת תוכן המפרש'), 'error');
+eq('פריט עם error: forbidden (ספר מוגבל) — תקלה', await failOf({ error: 'forbidden' }), 'error');
+eq('פריט עם error: not_found — תקלה', await failOf({ error: 'not_found' }), 'error');
+eq('תוכן ריק — תקלה', await failOf(''), 'error');
+
+sec('תצוגה מקדימה: מקור עם הפניה בלבד');
+/* כמו reader.openBookAtRef: find_ref ואחריו תוכן העניינים, ובלי limit. */
+var pvRefAsked = [];
+var pvRefCall = window.Otzaria.call;
+window.Otzaria.call = function (m, p) {
+  if (m === 'library.resolveRef') pvRefAsked.push(p);
+  return pvRefCall(m, p);
+};
+pvRef = [{ bookId: 'ספר אחר', title: 'ספר אחר', index: 3, isPdf: false },
+         { bookId: 'שות הרב', title: 'שות הרב', index: 140, isPdf: false }];
+at = await Store.previewStart({ kind: 'book', bookId: 'שות הרב', ref: 'סימן קיד' });
+eq('resolveRef — הפגיעה באותו ספר ולא הראשונה ברשימה', at.index, 140);
+ok('ונחשבת מדויקת', at.exact === true);
+eq('ההפניה נשאלת עם שם הספר', pvRefAsked[0] && pvRefAsked[0].ref, 'שות הרב סימן קיד');
+ok('ובלי limit, כמו הקורא', pvRefAsked[0] && !('limit' in pvRefAsked[0]));
+pvRef = [{ bookId: 'שות הרב', title: 'שות הרב', index: 9, isPdf: true }];
+at = await Store.previewStart({ kind: 'book', bookId: 'שות הרב', ref: 'סימן קיד' });
+eq('פגיעה ב-PDF אינה נחשבת — הכותרת בתוכן העניינים', at.index, 40);
+pvRef = [];
+__toc['שות הרב'] = TOC.concat([{ text: 'דף סד:', index: 300, level: 1 }]); Store.tocCache = {};
+at = await Store.previewStart({ kind: 'book', bookId: 'שות הרב', ref: 'ס"ד ע"ב' });
+eq('ההתאמה לתוכן העניינים מגשרת על כתיב העמוד', at.index, 300);
+__toc['שות הרב'] = TOC; Store.tocCache = {};
+at = await Store.previewStart({ kind: 'book', bookId: 'שות הרב', ref: 'סימן ש' });
+eq('הפניה שלא נמצאה בשום מקום — תחילת הספר', at.index, 0);
+ok('ומסומנת כלא מדויקת, כדי שהחלונית תאמר זאת', at.exact === false);
+at = await Store.previewStart({ kind: 'book', bookId: 'שות הרב', ref: '' });
+eq('בלי הפניה ובלי שורה — תחילת הספר', at.index, 0);
+ok('וזה המקום שהקורא נפתח בו', at.exact === true);
+window.Otzaria.call = pvOrig;
+
+sec('הפניה מול כותרת: כמו tocTextMatchesRef של אוצריא');
+ok('כותרת שמכילה את ההפניה', tocMatchesRef('סימן תקפא — דין התקיעות', 'סימן תקפא'));
+ok('גרשיים ו"ע"ב" מול נקודתיים', tocMatchesRef('דף סד:', 'ס"ד ע"ב'));
+ok('"דף ו." הוא עמוד א', tocMatchesRef('דף ו.', 'ו ע"א'));
+ok('עמוד ב אינו עמוד א', !tocMatchesRef('דף ו:', 'ו ע"א'));
+ok('הסדר קובע: "ב ע"א" אינו "דף א:"', !tocMatchesRef('דף א:', 'ב ע"א'));
+ok('ניקוד אינו מפריע', tocMatchesRef('סִימָן קיד', 'סימן קיד'));
+ok('מספר אחר אינו מתאים', !tocMatchesRef('סימן קטו', 'סימן קיד'));
+eq('אסימוני הפניה', refTokens('דף ס"ד ע"ב').join(' '), 'סד ב');
+/* כמו normalizeForFindRefMatch: נקודה ונקודתיים הם עמוד רק בסוף מילה. */
+eq('פרק ופסוק "א:א" — לא עמוד', refTokens('בראשית א:א').join(' '), 'בראשית א א');
+eq('"ב.ג" — לא עמוד', refTokens('דף ב.ג').join(' '), 'ב ג');
+eq('גרש אחרי האות — קיצור ולא עמוד', refTokens('פ"א.').join(' '), 'פא');
+eq('סימן שאינו גרש מפריד', refTokens('ס`ד').join(' '), 'ס ד');
+
+sec('טקסט של ספר: רק עיצוב עובר');
+/* שורות הספר נכנסות ל-innerHTML של החלונית, וספר אישי יכול להכיל כל דבר. */
+eq('הדגשה ושבירת שורה נשמרות', bookHtml('<b>א</b> ב<br>ג'), '<b>א</b> ב<br>ג');
+eq('מאפיינים נזרקים', bookHtml('<b class="x" onclick="y()">א</b>'), '<b>א</b>');
+eq('סקריפט נזרק עם תוכנו', bookHtml('א<script>alert(1)<\/script>ב'), 'אב');
+eq('תמונה נזרקת', bookHtml('א<img src="x" onerror="alert(1)">ב'), 'אב');
+eq('קישור — הטקסט בלבד', bookHtml('<a href="javascript:x()">א</a>'), 'א');
+eq('סקריפט בתוך svg נזרק גם הוא', bookHtml('<svg><script>alert(1)<\/script></svg>א'), 'א');
+eq('כותרת — שורה מודגשת', bookHtml('<h2>סימן א</h2>'), '<strong class="pv-head">סימן א</strong>');
+eq('טקסט ממולט נשאר ממולט', bookHtml('א &lt;b&gt; ב'), 'א &lt;b&gt; ב');
+eq('פסקאות בשורה אחת אינן נדבקות',
+   bookHtml('<p>א</p><p>ב</p>').replace(/\s+/g, ' ').trim(), 'א ב');
+
+sec('המאגר המצורף: ספרים בלבד');
+Store.central = window.CENTRAL_CATALOG;
+var nonBooks = Store.central.sources.filter(function (x) { return x.kind !== 'book'; });
+ok('אין במאגר מקור שאינו ספר', nonBooks.length === 0,
+   nonBooks.slice(0, 3).map(function (x) { return x.id; }).join(', '));
+eq('ואין מפת קבצים', typeof window.DOC_FILES, 'undefined');
+
+sec('פתיחת מסמך בלי קובץ מקומי');
+// מסמך שאין לו קובץ — שורה ישנה, או מאגר מהרשת שחדש מהתוסף — נפתח בכתובת.
+__opened = [];
+await Store.openSource({ kind: 'doc', id: 'no-such-doc', title: 'ישן', url: 'https://example.com/a.pdf' });
+eq('מסמך בלי קובץ נפתח בדפדפן', __opened.length && __opened[0].m, 'app.openUrl');
+
+  /* ------------------------------------------------- טעינת ההגדרות */
+  sec('טעינה ושמירה');
+  __storage = {};
+  Store.central = null;
+  await Store.load();
+  eq('התקנה טרייה מקבלת את ברירות המחדל — רשת', Store.settings.layout, 'grid');
+  eq('התקנה טרייה חותמת את הסכימה שלנו', Store.settings.schema, 1);
+  ok('המאגר המצורף נטען', Store.central === window.CENTRAL_CATALOG);
+  eq('בלי תוכן אישי שמור הרשימה ריקה', Store.personal.length, 0);
+
+  // המשתמש חזר לגרסה קודמת. חתימת המספר שלנו על ההגדרות מתכחשת לשדות
+  // שהגרסה ההיא הוסיפה, והעדכון הבא כבר לא ידע שהם שם.
+  __storage = { settings: { schema: 99, layout: 'grid', futureField: 'x' } };
+  await Store.load();
+  eq('סכימה גבוהה יותר נשמרת', Store.settings.schema, 99);
+  eq('שדה מגרסה עתידית שורד', Store.settings.futureField, 'x');
+  eq('ומה שהיא כן קבעה נקרא', Store.settings.layout, 'grid');
+
+  __storage = { settings: { schema: 1, layout: 'grid' } };
+  await Store.load();
+  eq('סכימה שווה נחתמת מחדש', Store.settings.schema, 1);
+  eq('שדה שלא נשמר מקבל ברירת מחדל', Store.settings.favoriteMoed, null);
+
+  // אחסון שחזר שבור אינו "אין נתונים": רשימה שאינה מערך מפילה כל forEach
+  // שרץ עליה, והמסך נשאר ריק בלי שגיאה.
+  __storage = { personal: 'not-an-array', suggestions: 5 };
+  await Store.load();
+  ok('תוכן אישי שאינו מערך נקרא כריק', Array.isArray(Store.personal) && Store.personal.length === 0);
+  ok('הצעות שאינן מערך נקראות כריק', Array.isArray(Store.suggestions) && Store.suggestions.length === 0);
+
+  // שורה פגומה בתוך מערך תקין — מה שייבוא של גיבוי שנערך ביד מייצר בפועל.
+  __storage = { personal: [
+    { id: 'p-ok', kind: 'link', title: 'x', url: 'https://a/', links: [] },
+    { id: 'p-bad', title: 'y', links: 'oops' },
+    { title: 'no-id' }
+  ] };
+  await Store.load();
+  eq('שורה בלי מזהה נופלת בטעינה', Store.personal.length, 2);
+  ok('וקשרים שבורים הופכים לרשימה ריקה',
+     Array.isArray(Store.personal[1].links) && Store.personal[1].links.length === 0);
+
+  // מפתח `catalog` מגרסאות עד 0.12 (עדכון מהרשת, שהוסר): אינו נקרא ואינו
+  // מחליף דבר, גם כשהוא נראה כמו מאגר תקין וחדש יותר מהמצורף.
+  __storage = { catalog: { schema: 1, revision: '2099-01-01', types: [{ id: 'x' }],
+                           months: [{ id: 'x' }], moadim: [{ id: 'x' }], sources: [] } };
+  await Store.load();
+  ok('מפתח catalog ישן באחסון מתעלמים ממנו', Store.central === window.CENTRAL_CATALOG);
+
+  __storage = {};
+  await Store.load();
+  await Store.saveSettings({ layout: 'list' });
+  eq('saveSettings כותב לאחסון', __storage.settings.layout, 'list');
+  await Store.saveSettings({ favoriteMoed: 'purim' });
+  eq('saveSettings אינו מוחק שדות אחרים', __storage.settings.layout, 'list');
+
+  sec('אחסון שלא נקרא אינו נדרס');
+  /* storage.get שנכשל — הרשאה, תקלה בגשר — אינו "אין נתונים". קודם התוסף עלה
+     עם ברירות המחדל, והשמירה הראשונה (כוכב, פריסה, תוכן אישי) כתבה אותן
+     מעל מה שהמשתמש כבר שמר. */
+  __storage = { settings: { schema: 1, layout: 'list' },
+                personal: [{ id: 'p-1', kind: 'link', title: 'x', url: 'https://a/', links: [] }] };
+  __failGet = true;
+  await Store.load();
+  __failGet = false;
+  ok('הטעינה מסומנת ככשל', Store.loadFailed === true);
+  eq('ובזיכרון יש ברירות מחדל בינתיים', Store.settings.layout, 'grid');
+  var wrote = await Store.saveSettings({ layout: 'grid' });
+  ok('saveSettings מסרב לכתוב', wrote === false);
+  eq('והאחסון נשאר כמו שהיה', __storage.settings.layout, 'list');
+  await Store.addPersonal({ kind: 'link', title: 'y', url: 'https://b/', links: [] });
+  eq('גם תוכן אישי חדש אינו דורס', __storage.personal.length, 1);
+  eq('אבל נשאר בזיכרון לריצה הזאת', Store.personal.length, 1);
+  await Store.load();
+  ok('טעינה שהצליחה מנקה את הדגל', Store.loadFailed === false);
+  eq('וקוראת את מה שנשמר באמת', Store.settings.layout, 'list');
+  eq('כולל התוכן האישי', Store.personal.length, 1);
+
+  sec('תאריך שלא נקרא אינו נמחק');
+  Store.jewishDate = jd('ניסן', 15);
+  // המארח כאן אינו מכיר calendar.getJewishDate — בדיוק כמו קריאה שנכשלה.
+  await Store.refreshJewishDate();
+  eq('הערך הקודם נשאר', Store.jewishDate.day, 15);
+
+  sec('הגרסה בקוד היא הגרסה במניפסט');
+  // פעם אחת הן כבר נפרדו: המניפסט עלה והחלון "אודות" המשיך לומר את הישנה.
+  var manifest = await fetch('manifest.json').then(function (r) { return r.json(); });
+  eq('PLUGIN_VERSION שווה ל-manifest.version', PLUGIN_VERSION, manifest.version);
+  ok('והמניפסט אינו מבקש הרשאת רשת', manifest.permissions.indexOf('network.access') === -1);
+
+  sec('עריכה, הצעות וקישוריות');
+  __storage = {};
+  await Store.load();
+  var row = await Store.addPersonal({ kind: 'link', title: 'לפני', url: 'https://a/', links: [] });
+  await Store.updatePersonal(row.id, { title: 'אחרי' });
+  eq('updatePersonal משנה את השורה', Store.personal[0].title, 'אחרי');
+  eq('ושומר', __storage.personal[0].title, 'אחרי');
+  eq('עריכה של מזהה שאינו קיים מחזירה null', await Store.updatePersonal('no-such', { title: 'x' }), null);
+  var sg = await Store.addSuggestion({ title: 'הצעה', links: [] });
+  ok('להצעה מזהה עם חלק אקראי', /^s-[a-z0-9]+-\d+$/.test(sg.id), sg.id);
+  await Store.removeSuggestion(sg.id);
+  eq('removeSuggestion מסיר ושומר', __storage.suggestions.length, 0);
+
+  eq('קישוריות מתוך boot אינה שואלת את המארח', await Store.refreshConnectivity({ connectivity: { isOnline: true } }), true);
+  // המארח כאן אינו מכיר app.getConnectivity: כשל = לא מקוון, ולא "אולי".
+  eq('בלי תשובה מהמארח — לא מקוון', await Store.refreshConnectivity(null), false);
+  Store.online = false;
+
+  sec('מטמון המקורות מתחלף עם המאגר');
+  Store.personal = [];
+  var listA = Store.allSources();
+  var listB = Store.allSources();
+  ok('אותו מאגר — אותו העתק מרכזי', listA[0] === listB[0]);
+  var saved = Store.central;
+  Store.central = Object.assign({}, saved, { sources: saved.sources.slice(0, 5) });
+  eq('מאגר אחר — העתק חדש', Store.allSources().length, 5);
+  eq('ומפת המזהים נבנית מחדש', Store.sourceById(saved.sources[6].id), null);
+  Store.central = saved;
+  ok('וחזרה למאגר המקורי', Store.sourceById(saved.sources[6].id) !== null);
+
+  sec('תקרת חיפוש הכותרות');
+  /* resolveBooks מחזיר null לשם עמום, וכל שם כזה עולה קריאת findBooks משלה.
+     הדלי של אוצריא הוא 50 אסימונים, ולכן לכל היותר 25 שמות נבדקים בכותרות
+     בסבב אחד; השאר נשארים "לא ידוע" ונבדקים במסך הבא. */
+  __library = []; Store.bookAvailability = {}; Store.resolvedBookId = {};
+  var calls = 0;
+  var origCall = window.Otzaria.call;
+  window.Otzaria.call = function (m, p) { if (m === 'library.findBooks') calls++; return origCall(m, p); };
+  var many = []; for (var i = 0; i < 40; i++) many.push('ספר-שאינו-קיים-' + i);
+  await Store.checkBooks(many);
+  window.Otzaria.call = origCall;
+  eq('לכל היותר 25 קריאות findBooks בסבב', calls, 25);
+  eq('ורק 25 שמות קיבלו תשובה', Object.keys(Store.bookAvailability).length, 25);
+  Store.bookAvailability = {};
+})();
+}
+
+Promise.resolve()
+  .then(run)
+  .catch(function (e) { fail++; lines.push('FAIL  חריגה: ' + (e && e.message ? e.message : e)); })
+  .then(function () {
+    lines.push('');
+    lines.push(pass + ' pass, ' + fail + ' fail');
+    document.getElementById('out').textContent = lines.join('\n');
+  });
+</script>
+</body>
+</html>

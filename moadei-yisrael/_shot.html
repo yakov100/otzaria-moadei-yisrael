@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>screenshot harness</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<!--
+  מתקן לצילומי המסך של דף החנות.
+
+  מריץ את התוסף האמיתי ומנווט אותו למסך שביקשו, כדי שכל צילום יהיה התוסף
+  עצמו ולא הדמיה שלו. המסגרת טוענת את `_preview.html` ולא עותק שלישי של
+  הגוף — יש כבר שניים שחייבים להישאר זהים, ו-`_e2e_test.html` אוכף את זה.
+
+  שימוש:  _shot.html?view=moadim|moed|group|types|search|mine|settings
+          &layout=list|grid   &q=סוכה   &hmonth=תשרי&hday=10
+
+  הצילום עצמו נלקח מבחוץ, ב-Edge חסר-ראש, אחרי שהכותרת הופכת ל-"ready":
+
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" `
+      --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=1 `
+      --window-size=1280,800 --virtual-time-budget=8000 `
+      --user-data-dir=$env:TEMP\shot --screenshot="screenshots\01-moadim.png" `
+      "http://localhost:8123/_shot.html?view=moadim"
+
+  מוחרג מהארכיון ב-.otzignore.
+-->
+<iframe id="stage"></iframe>
+<script>
+'use strict';
+
+var Q = new URLSearchParams(location.search);
+var VIEW = Q.get('view') || 'moadim';
+var frame = document.getElementById('stage');
+
+/* התאריך נקבע כאן ולא נלקח מהשעון: צילום שמראה "היום: ..." חייב להראות את
+   אותו יום בכל פעם, אחרת כל ריצה מייצרת תמונה אחרת ואי אפשר לדעת מה השתנה. */
+var inner = new URLSearchParams();
+inner.set('hmonth', Q.get('hmonth') || 'תשרי');
+inner.set('hday', Q.get('hday') || '10');
+if (Q.get('offline')) inner.set('offline', Q.get('offline'));
+frame.src = '_preview.html?' + inner.toString();
+
+function D() { return frame.contentDocument; }
+function W() { return frame.contentWindow; }
+function q(sel) { return D().querySelector(sel); }
+
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+async function until(fn, ms) {
+  var end = Date.now() + (ms || 6000);
+  while (Date.now() < end) {
+    var v = null;
+    try { v = fn(); } catch (e) { v = null; }
+    if (v) return v;
+    await wait(30);
+  }
+  return null;
+}
+
+async function click(sel) {
+  var el = typeof sel === 'string' ? q(sel) : sel;
+  if (!el) return false;
+  el.click();
+  await wait(120);
+  return true;
+}
+
+frame.onload = async function () {
+  // ‎Store‎ מוצהר ב-const ואינו תכונה של window; eval במסגרת רואה אותו.
+  await until(function () {
+    return W().eval('Store') && W().eval('Store').central && q('#content').children.length;
+  }, 8000);
+
+  if (Q.get('layout') === 'list') await click('#btn-layout');
+
+  if (VIEW === 'moed' || VIEW === 'group') {
+    await click('[data-act="goMoed"]:not(.banner)') || await click('[data-act="goMoed"]');
+    if (VIEW === 'group') await click('[data-act="goGroup"]:not([data-type])');
+  } else if (VIEW === 'search') {
+    // שורת החיפוש הקבועה בסרגל: הקלדה ואז Enter, כמו משתמש (ראו typeSearch ב-_e2e_test.html).
+    var box = q('#search-input');
+    if (box) {
+      box.value = Q.get('q') || 'סוכה';
+      box.dispatchEvent(new (W().Event)('input', { bubbles: true }));
+      box.dispatchEvent(new (W().KeyboardEvent)('keydown', { key: 'Enter', bubbles: true }));
+      await wait(200);
+    }
+  } else if (VIEW === 'mine') {
+    await click('[data-tab="mine"]');
+  } else if (VIEW === 'types') {
+    await click('[data-tab="types"]');
+  } else if (VIEW === 'settings') {
+    await click('#btn-settings');
+  }
+
+  // בדיקת זמינות הספרים רצה אחרי הציור ומסמנת ספרים חסרים; צילום שנלקח
+  // לפניה מראה מסך שונה מזה שהמשתמש רואה כעבור רגע.
+  await wait(900);
+  document.title = 'ready';
+};
+</script>
+</body>
+</html>

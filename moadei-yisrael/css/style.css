@@ -1,0 +1,1637 @@
+/* ---------------------------------------------------------------------------
+   :root הוא המקום היחיד שמותר בו צבע מפורש, והצבעים כאן הם מציין מקום לכמה
+   מילישניות עד ש-plugin.boot מביא את ערכת הנושא של המשתמש. כל השאר מדבר
+   ב-var(--color-*), כך שהתוסף עוקב אחרי הערכה, אחרי מצב כהה, ואחרי הגופן
+   שהמשתמש בחר.
+--------------------------------------------------------------------------- */
+:root {
+  --color-primary:    #6750A4;
+  --color-on-primary: #FFFFFF;
+  --color-secondary:    #625B71;
+  --color-on-secondary: #FFFFFF;
+  --color-surface:            #FFFBFE;
+  --color-on-surface:         #1C1B1F;
+  --color-on-surface-variant: #49454F;
+  --color-surface-container-high:    #ECE6F0;
+  --color-surface-container-highest: #E6E0E9;
+  --color-error:    #B3261E;
+  --color-on-error: #FFFFFF;
+  --color-outline:  #79747E;
+
+  /* ---------------------------------------------------------------------
+     שמונה ספרות — האלפא בתוך ההקסה, כדי לא להיזקק ל-rgba() על משתנה.
+
+     ארבע דרגות ולא שתיים, כי כל אחת עונה על שאלה אחרת: --tint הוא הרקע של
+     משטח במנוחה, --subtle הוא אותו משטח תחת הסמן, --line הוא קו מפריד,
+     ו---edge הוא מסגרת של פריט שנבחר. בלי הסולם הזה כל גבול היה נופל
+     ל---color-outline המלא, וזה מה שהפך את המסך לרשת של מלבנים.
+  --------------------------------------------------------------------- */
+  --color-primary-tint:   #6750A40F;
+  --color-primary-subtle: #6750A41F;
+  --color-primary-edge:   #6750A459;
+  --color-line:           #79747E33;
+  --color-scrim:          #0000005A;
+
+  --font-ui:        'Rubik', system-ui, sans-serif;
+  --font-main:      'FrankRuhlCLM', 'David', serif;
+  --font-size-base:    15px;
+  --font-size-reading: 18px;
+  --line-height:       1.5;
+
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   22px;
+  --radius-pill: 999px;
+
+  /* סולם מרווחים אחד. המספרים היו פזורים קודם בכל כלל בנפרד, וכל מסך נשם
+     קצת אחרת מהשכן שלו. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+
+  --ease: 0.16s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+/* ---------------------------------------------------------------------------
+   פריסה.
+
+   העמוד עצמו אינו נגלל — .app-content נגלל. כך שורת הכותרת ולשוניות הניווט
+   נשארות במקומן. אם לא בוחרים אחת משתי הדרכים (עמוד נגלל או מיכל נגלל),
+   ה-WebView חותך את התוכן בלי פס גלילה ובלי תגובה לגלגלת, ובלי שגיאה בשום
+   מקום.
+--------------------------------------------------------------------------- */
+html, body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  overflow: hidden;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  -webkit-font-smoothing: antialiased;
+}
+
+
+/* ---------------------------------------------------------------------------
+   כל display מפורש גובר על ברירת ה-[hidden] של הדפדפן, ולכן אלמנט שהוגדר
+   כ-flex נשאר גלוי גם כשה-JS מסתיר אותו. זה הכשיל את חץ החזרה במסך הראשי
+   ואת החלון הקופץ, ולכן הכלל נכתב פעם אחת לכולם ולא לכל פקד בנפרד.
+--------------------------------------------------------------------------- */
+[hidden] { display: none !important; }
+
+/* ------------------------------------------------------------ סמלים */
+/* גודל הסמל נגזר מהטקסט שלידו, ולכן הוא גדל יחד עם גופן הממשק במקום
+   להישאר נקודה קטנה כשהמשתמש מגדיל. */
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  display: block;
+  vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------------------
+   המעטפת: שורת כותרת לכל הרוחב, ומתחתיה סרגל ניווט צף בצד ימין ולצדו
+   תוכן נגלל.
+
+   שלוש שורות קבועות בראש המסך (כותרת, לשוניות, חיפוש) אכלו כ-150 פיקסלים
+   לפני שהופיע תוכן כלשהו. הלשוניות עברו לסרגל צד והחיפוש נכנס לשורת
+   הכותרת, והתוכן מתחיל מיד מתחתיה. בחלון צר הסרגל יורד לתחתית.
+--------------------------------------------------------------------------- */
+.app-shell {
+  display: flex;
+  height: 100%;
+}
+.app-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;   /* בחלון צר (טור) — בלי זה היא גדלה לגובה התוכן ואין גלילה */
+  display: flex;
+  flex-direction: column;
+}
+.app-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* הסרגל הוא כרטיסים צפים מתחת לשורת הכותרת: הלשוניות בראש, ואודות בתחתית.
+   כשהיה עמודה רצופה צמודה לקצה המסך, באותם עיגולים של אוצריא, הוא נקרא
+   כהמשך של סרגל הניווט של התוכנה. הרווח מהקצה, הכרטיסים הנפרדים והמחוון
+   המרובע הם מה שמבדיל אותו. העמודה עצמה שקופה. */
+.rail {
+  display: flex;
+  flex-direction: column;
+  width: 4.8em;
+  flex-shrink: 0;
+  margin: 12px;
+  margin-inline-end: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.rail::-webkit-scrollbar { display: none; }
+.rail-spacer { flex: 1; min-height: var(--sp-3); }
+.rail-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-shrink: 0;
+  padding: var(--sp-2) 0;
+  background: var(--color-surface-container-high);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+
+.rail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-ui);
+  font-size: 0.78em;
+  padding: 6px 2px;
+  cursor: pointer;
+  transition: color var(--ease);
+}
+/* הרקע שמאחורי הסמל הוא המחוון. */
+.rail-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.6em;
+  height: 2.2em;
+  border-radius: var(--radius-md);
+  transition: background var(--ease), color var(--ease);
+}
+/* מרובע מעוגל סביב הסמל ולא עיגול: העיגול הוא המחוון של אוצריא. */
+.rail-ico .icon { width: 1.6em; height: 1.6em; }
+.rail-label { white-space: nowrap; line-height: 1.2; }
+.rail-item:hover { color: var(--color-on-surface); }
+.rail-item:hover .rail-ico { background: var(--color-primary-subtle); }
+.rail-item.is-active { color: var(--color-on-surface); font-weight: 600; }
+.rail-item.is-active .rail-ico {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* ---------------------------------------------------------------------------
+   שורת הכותרת.
+
+   גובה קבוע גם כשגופן הקריאה של המשתמש הוא 36px, ולכן הגדלים כאן בפיקסלים
+   — המחרוזת topbar בכל בורר היא מה שפוטר אותם מכלל הגדלים היחסיים.
+
+   משמאל לחץ החזרה: שורת הדרך (כל חוליה לחיצה) מעל שם המסך, ואחריהם שדה
+   החיפוש כגלולה. התאריך העברי יושב בשורת הדרך במסך הראשי.
+--------------------------------------------------------------------------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding: 0 16px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+  flex-shrink: 0;
+}
+.topbar .topbar-titles {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+}
+.topbar .topbar-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.topbar .topbar-crumbs:empty { display: none; }
+.topbar .crumb {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 1px 4px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 14em;
+}
+.topbar .crumb:hover { background: var(--color-primary-subtle); }
+.topbar .crumb-sep { opacity: 0.6; }
+.topbar .topbar-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* החיפוש: גלולה אחת שמחזיקה סמל, תיבה, ניקוי ותחום. */
+.topbar .topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 340px;
+  min-width: 150px;
+  height: 40px;
+  padding: 0;
+  padding-inline: 12px 4px;
+  background: var(--color-surface-container-high);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  transition: border-color var(--ease), background var(--ease);
+}
+.topbar .topbar-search:focus-within {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+}
+.topbar .topbar-search-icon { color: var(--color-on-surface-variant); width: 20px; height: 20px; }
+.topbar .topbar-search-input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-on-surface);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  padding: 0 4px;
+}
+.topbar .topbar-search-input::-webkit-search-cancel-button { display: none; }
+.topbar .topbar-search-clear { width: 30px; height: 30px; }
+
+/* שני התחומים מוצגים זה לצד זה: הבחירה היא לחיצה על התחום הרצוי ולא היפוך
+   של מתג. במסך שאין בו נושא — אין מה לבחור, והמתג כולו נעלם. */
+.topbar .scope-toggle {
+  display: flex;
+  flex-shrink: 0;
+  padding: 2px;
+  gap: 2px;
+  background: var(--color-surface);
+  border-radius: var(--radius-pill);
+}
+.topbar .scope-toggle:has(.scope:disabled) { display: none; }
+.topbar .scope {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.topbar .scope:hover:not(:disabled) { background: var(--color-primary-subtle); }
+.topbar .scope.is-active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.app-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--sp-5) var(--sp-5) 40px;
+}
+/* על מסך רחב מאוד השורות נמתחות לרוחב שאי אפשר לקרוא. */
+.app-content > * { max-width: 1100px; margin-inline: auto; }
+
+/* חלון צר: הסרגל הופך לפס תחתון, ושם המסך מפנה מקום לחיפוש. */
+@media (max-width: 640px) {
+  .app-body { flex-direction: column-reverse; }
+  .rail {
+    flex-direction: row;
+    width: auto;
+    margin: 0;
+    padding: 4px 0 6px;
+    background: var(--color-surface-container-high);
+    border-top: 1px solid var(--color-line);
+    justify-content: space-around;
+    overflow: visible;
+  }
+  /* בפס התחתון אין כרטיסים: שלושת הפריטים בשורה אחת. */
+  .rail-card { display: contents; }
+  .rail-spacer { display: none; }
+  .rail-item { width: auto; flex: 1; }
+  .topbar { height: 52px; padding: 0 8px; gap: 4px; }
+  .topbar .topbar-title { font-size: 16px; }
+  .topbar .topbar-search { flex-basis: 48%; min-width: 120px; }
+  .topbar .scope { padding: 4px 7px; }
+  .app-content { padding: var(--sp-3) var(--sp-3) var(--sp-5); }
+}
+
+/* ---------------------------------------------------------- מצב מיקוד */
+/* מצויר פעם אחת לכל מה שאפשר להגיע אליו במקלדת, ולא לכל פקד בנפרד. */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------- כרטיסים */
+.card {
+  background: var(--color-primary-tint);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+}
+.card-title {
+  margin: 0 0 var(--sp-2);
+  font-size: 1.05em;
+  font-weight: 600;
+}
+/* כרטיס צפוף — שורת שיוך בטופס, שבה שלושה בוררים ולא פסקה. */
+.card.is-tight { padding: 10px 12px; }
+
+.muted { color: var(--color-on-surface-variant); }
+.small { font-size: 0.88em; }
+
+/* ---------------------------------------------------------------------------
+   מרווחים מהסולם, כמחלקות — במקום style="margin…" בתוך המחרוזות ב-JS, שם
+   כל מספר היה חופשי ושום שניים לא היו שווים.
+--------------------------------------------------------------------------- */
+.mt-1 { margin-top: var(--sp-1); }
+.mt-2 { margin-top: var(--sp-2); }
+.mt-3 { margin-top: var(--sp-3); }
+.mt-4 { margin-top: var(--sp-4); }
+.mt-5 { margin-top: var(--sp-5); }
+.mb-0 { margin-bottom: 0; }
+.mb-2 { margin-bottom: var(--sp-2); }
+.mb-3 { margin-bottom: var(--sp-3); }
+.mb-4 { margin-bottom: var(--sp-4); }
+.mb-5 { margin-bottom: var(--sp-5); }
+
+/* ---------------------------------------------------------------------------
+   כותרת מסך: מועד, קבוצה, עניין, סוג.
+
+   זה נושא המסך ולא עוד כרטיס בתוכו, ולכן הוא נבדל בגודל ובגופן ולא
+   במסגרת: השם בגופן הספרים, ההקשר מתחתיו, והפעולות בקצה הנגדי.
+--------------------------------------------------------------------------- */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.page-head-text { flex: 1; min-width: 12em; }
+.page-head-name {
+  display: block;
+  font-family: var(--font-main);
+  font-size: 2em;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+.page-head-meta {
+  display: block;
+  font-size: 0.88em;
+  color: var(--color-on-surface-variant);
+  margin-top: var(--sp-1);
+}
+.page-head-acts { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.page-head-acts .btn { padding: 7px 16px; font-size: 0.92em; }
+.page-foot { margin-top: var(--sp-5); }
+
+/* ---------------------------------------------------------------------------
+   המסך הראשי: "עכשיו", המועד שלי, ולוח השנה.
+--------------------------------------------------------------------------- */
+.today {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+.today > :only-child { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  .today { grid-template-columns: 1fr; }
+}
+
+/* המועד הנוכחי: המשטח היחיד במסך שצבוע ב-primary מלא. הוא התשובה לשאלה
+   שבגללה רוב המשתמשים פותחים את התוסף. */
+.now-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  width: 100%;
+  appearance: none;
+  border: none;
+  text-align: right;
+  font-family: var(--font-ui);
+  font-size: 1em;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-4) var(--sp-5);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform var(--ease), box-shadow var(--ease);
+}
+.now-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px var(--color-primary-edge);
+}
+/* לוח שנה גדול ושקוף בפינה — קישוט, לא מידע. */
+.now-deco {
+  position: absolute;
+  inset-inline-end: -0.6em;
+  top: -0.4em;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.now-deco .icon { width: 7em; height: 7em; }
+.now-text { flex: 1; min-width: 0; position: relative; }
+.now-label { display: block; font-size: 0.85em; opacity: 0.85; }
+.now-name {
+  display: block;
+  font-family: var(--font-main);
+  font-size: 2.1em;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 2px 0;
+}
+.now-meta { display: block; font-size: 0.85em; opacity: 0.85; }
+.now-go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-shrink: 0;
+  padding: 8px;
+  padding-inline: 14px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid currentColor;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+
+.fav-card {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  appearance: none;
+  text-align: right;
+  font-family: var(--font-ui);
+  font-size: 1em;
+  color: var(--color-on-surface);
+  background: var(--color-primary-tint);
+  border: 1px solid var(--color-primary-edge);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-4);
+  cursor: pointer;
+  transition: background var(--ease);
+}
+.fav-card:hover { background: var(--color-primary-subtle); }
+.fav-ico { color: var(--color-primary); display: flex; }
+.fav-ico .icon { width: 1.6em; height: 1.6em; }
+.fav-text { flex: 1; min-width: 0; }
+.fav-label { display: block; font-size: 0.82em; color: var(--color-on-surface-variant); }
+.fav-name { display: block; font-size: 1.2em; font-weight: 600; }
+
+.home-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.home-title { font-size: 1.1em; font-weight: 600; }
+.home-count { font-size: 0.85em; color: var(--color-on-surface-variant); }
+
+/* לוח השנה. ברשת — כרטיס לכל חודש; ברשימה — שורה לכל חודש, השם מימין
+   והמועדים זורמים לשמאלו. */
+.months.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--sp-3);
+}
+.months:not(.is-grid) { display: flex; flex-direction: column; gap: var(--sp-2); }
+.month {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3);
+}
+.months:not(.is-grid) .month {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+}
+.months:not(.is-grid) .month-name { width: 4.5em; flex-shrink: 0; margin: 0; }
+.month.is-now {
+  border-color: var(--color-primary-edge);
+  background: var(--color-primary-tint);
+}
+.month-name {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  margin-bottom: var(--sp-2);
+}
+.month.is-now .month-name { color: var(--color-primary); }
+.month-moadim { display: flex; flex-wrap: wrap; gap: 6px; }
+/* ברשת כל תגית ממלאת את רוחב הכרטיס: השם מימין והמספר בשמאל, כך שהשמות
+   והמספרים יוצרים שני טורים ישרים במקום תגיות ברוחב משתנה. */
+.months.is-grid .month-moadim { flex-direction: column; flex-wrap: nowrap; gap: 2px; }
+
+/* מראה הכרטיס ברשת: משטח רך שמתרומם מעט תחת הסמן, שם החודש עם פס צבע
+   קטן וקו מפריד, והמועדים כשורות שקופות שנצבעות רק במעבר. המספר הוא תג
+   קטן משלו ולא טקסט אפור. */
+.months.is-grid .month {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3) var(--sp-2) var(--sp-2);
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  transition: box-shadow var(--ease), border-color var(--ease), transform var(--ease);
+}
+.months.is-grid .month:hover {
+  border-color: var(--color-primary-edge);
+  box-shadow: 0 6px 20px var(--color-primary-subtle);
+  transform: translateY(-1px);
+}
+.months.is-grid .month.is-now {
+  background: linear-gradient(180deg, var(--color-primary-subtle), var(--color-primary-tint) 45%, var(--color-surface));
+  box-shadow: 0 4px 16px var(--color-primary-subtle);
+}
+.months.is-grid .month-name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 0.95em;
+  font-weight: 700;
+  color: var(--color-on-surface);
+  margin: 0 var(--sp-2) var(--sp-2);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--color-line);
+}
+.months.is-grid .month-name::before {
+  content: '';
+  width: 4px;
+  height: 1em;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-edge);
+}
+.months.is-grid .month.is-now .month-name { color: var(--color-primary); }
+.months.is-grid .month.is-now .month-name::before { background: var(--color-primary); }
+
+.months.is-grid .moed-chip {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  text-align: start;
+  background: transparent;
+  border-radius: var(--radius-md);
+  padding: 6px var(--sp-2);
+}
+.months.is-grid .moed-chip:hover {
+  background: var(--color-primary-subtle);
+  border-color: transparent;
+}
+.months.is-grid .moed-chip-count {
+  flex-shrink: 0;
+  min-width: 2.4em;
+  text-align: center;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-container-high);
+  font-size: 0.78em;
+}
+.months.is-grid .moed-chip:hover .moed-chip-count { background: var(--color-surface); }
+.months.is-grid .moed-chip.is-current { background: var(--color-primary); }
+.months.is-grid .moed-chip.is-current .moed-chip-count {
+  background: var(--color-primary-edge);
+  color: var(--color-on-primary);
+  opacity: 1;
+}
+
+.moed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  appearance: none;
+  border: 1px solid transparent;
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface);
+  font-family: var(--font-ui);
+  font-size: 0.92em;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease);
+}
+.moed-chip:hover {
+  background: var(--color-primary-subtle);
+  border-color: var(--color-primary-edge);
+}
+.moed-chip-count {
+  font-size: 0.8em;
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+.moed-chip.is-current {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.moed-chip.is-current .moed-chip-count { color: var(--color-on-primary); opacity: 0.8; }
+
+/* ---------------------------------------------------------------------------
+   מסך מועד: עץ הקבוצות והעניינים מימין, החלונית משמאל.
+
+   העץ דביק בראש החלונית הנגללת ונגלל בתוך עצמו, כך שהמקורות נגללים לצדו
+   והוא נשאר במקומו. גובהו המרבי הוא גובה החלונית: חלון פחות שורת הכותרת
+   (60px) ופחות הריפוד שמעל ומתחת.
+--------------------------------------------------------------------------- */
+.moed-split {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+/* במסך מועד העץ הוא סרגל צד, ולכן הוא צמוד לקצה החלונית ולא ממורכז יחד עם
+   התוכן בעמודה של 1100px. החלונית שלצדו שומרת על רוחב קריא משלה. */
+.app-content:has(> .moed-split) > * { max-width: none; }
+.moed-pane { max-width: 1000px; }
+.moed-tree {
+  position: sticky;
+  top: 0;
+  max-height: calc(100vh - 60px - 2 * var(--sp-5));
+  overflow-y: auto;
+  padding: var(--sp-2);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-tint);
+}
+.moed-pane { min-width: 0; }
+
+.tree-grp + .tree-grp { border-top: 1px solid var(--color-line); }
+.tree-grp-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 9px 6px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-sm);
+}
+.tree-grp-head::-webkit-details-marker { display: none; }
+/* החץ מצביע שמאלה כשהקבוצה סגורה ומטה כשהיא פתוחה — כיוון הקריאה. */
+.tree-grp-head::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border: solid var(--color-on-surface-variant);
+  border-width: 0 0 1.5px 1.5px;
+  transform: rotate(45deg);
+  transition: transform var(--ease);
+}
+.tree-grp[open] > .tree-grp-head::before { transform: rotate(-45deg); }
+.tree-grp-head:hover { background: var(--color-primary-subtle); }
+.tree-grp[open] { padding-bottom: var(--sp-2); }
+
+.tree-item {
+  appearance: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface);
+  font-family: var(--font-ui);
+  font-size: 0.92em;
+  text-align: start;
+  line-height: 1.35;
+  padding: 6px 10px;
+  padding-inline-start: 22px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+.tree-item:hover { background: var(--color-primary-subtle); }
+.tree-item.is-curated { color: var(--color-on-surface-variant); }
+.tree-item.is-sel {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+.tree-count {
+  margin-inline-start: auto;
+  padding-inline-start: var(--sp-2);
+  font-size: 0.82em;
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+.tree-item.is-sel .tree-count { color: inherit; opacity: 0.8; }
+.tree-empty {
+  display: block;
+  padding: 2px 22px 6px;
+  font-size: 0.85em;
+  color: var(--color-on-surface-variant);
+}
+
+/* כותרת החלונית: מה שנבחר בעץ. קטנה משם המועד שבראש המסך. */
+.pane-head { margin-bottom: var(--sp-3); }
+.pane-head-name {
+  display: block;
+  font-family: var(--font-main);
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+.pane-head-meta {
+  display: block;
+  font-size: 0.88em;
+  color: var(--color-on-surface-variant);
+  margin-top: 2px;
+}
+/* שבבי השכבות נעוצים בראש החלונית בזמן הגלילה: הם הסינון של הרשימה שמתחתם,
+   וברשימה של עשרות מקורות צריך להגיע אליהם בלי לגלול חזרה למעלה.
+   top שלילי בגובה הריפוד של .app-content: הדבקות נמדדת מגבול הריפוד, ובלעדיו
+   נשאר מעל השורה פס של 24px שבו המקורות נראים נגללים. הרקע אטום מאותה סיבה. */
+.layer-chips {
+  position: sticky;
+  top: calc(-1 * var(--sp-5));
+  z-index: 2;
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-2) 0 var(--sp-3);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+.layer-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
+.layer-chips .chip.is-active .chip-count { color: inherit; opacity: 0.8; }
+
+/* בחלון רחב תגיות העניינים שבחלונית הקבוצה כפולות לעץ שלצדן. */
+.moed-split .pane-topics { display: none; }
+
+/* חלון צר: ירידה במדרגות. בנתיב המועד רואים את העץ, בבחירה את החלונית,
+   ו"חזרה" בסרגל העליון מחזירה מהחלונית לעץ. */
+@media (max-width: 760px) {
+  .moed-split { grid-template-columns: minmax(0, 1fr); }
+  .moed-tree { position: static; max-height: none; }
+  .moed-split.has-sel .moed-tree { display: none; }
+  .moed-split:not(.has-sel) .moed-pane { display: none; }
+  .moed-split .pane-topics { display: block; }
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  font-family: var(--font-ui);
+  font-size: 0.85em;
+  font-weight: 600;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.link-btn:hover { background: var(--color-primary-subtle); }
+.link-btn .icon { width: 1.1em; height: 1.1em; }
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--sp-3);
+}
+.chip.topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: var(--color-primary-edge);
+  color: var(--color-primary);
+}
+.chip.topic-chip.is-more { border-style: dashed; }
+.chip-count {
+  font-size: 0.82em;
+  color: var(--color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+.filter-chips { margin-bottom: var(--sp-4); }
+
+/* ---------------------------------------------------------------------------
+   כותרת מקטע.
+
+   חודש במסך הראשי, קבוצת תוכן במסך המועד. המספר יושב בקצה הנגדי ולא צמוד
+   לשם: כך העין רצה למטה על טור אחד של שמות ועל טור אחד של מספרים, במקום
+   לקרוא כל פעם צמד.
+--------------------------------------------------------------------------- */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: var(--sp-5) 0 var(--sp-2);
+}
+.section-head:first-child { margin-top: 0; }
+.section-title {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--color-on-surface-variant);
+  letter-spacing: 0.02em;
+}
+.section-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+}
+.section-count {
+  font-size: 0.82em;
+  color: var(--color-on-surface-variant);
+  flex-shrink: 0;
+}
+
+.row-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+/* ---------------------------------------------------------------------------
+   רשת של שורות.
+
+   רשימה ארוכה על מסך רחב היא טור צר באמצע ושני שוליים ריקים, ולכן אותה
+   רשימה בדיוק נפרשת לרשת כשהמשתמש מבקש.
+
+   auto-fill עם minmax נותן עמודות לפי הרוחב שיש בלי media query לכל סף,
+   ועם רצפה אחת: פריט לא יהיה צר מכדי להחזיק שם מועד.
+--------------------------------------------------------------------------- */
+.row-list.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--sp-2);
+}
+/* ברשת, ה-spacer אינו דוחף לרוחב אלא לגובה, ולכן הפריט נערם: כותרת למעלה,
+   המונה למטה, והחץ מיותר כי אין לו לאן להצביע. */
+.is-grid .row,
+.is-grid .source {
+  flex-direction: column;
+  align-items: flex-start;
+  height: 100%;
+  box-sizing: border-box;
+}
+.is-grid .row-chevron { display: none; }
+.is-grid .row-title { white-space: normal; }
+.is-grid .row-count { margin-top: var(--sp-1); }
+.is-grid .source-body { width: 100%; }
+
+/* מקור ברשת: המשבצת צרה, ולכן שורת הנידון בגופן הממשק ובגודל רגיל — סריף
+   בגודל קריאה הפך כל משבצת למגדל של שלוש-ארבע שורות ענקיות. הגוף הוא עמודה
+   שממלאת את גובה המשבצת, ושורת המידע (שם הספר) נדחפת לתחתיתה, רחוק מהנידון. */
+.is-grid .source {
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+}
+.is-grid .source-kind { width: 1.9em; height: 1.9em; }
+.is-grid .source-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.is-grid .source-nidon,
+.is-grid .source-body > .source-title {
+  font-family: var(--font-ui);
+  font-size: 0.95em;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.is-grid .source-body > .source-nidon + .source-meta,
+.is-grid .source-body > .source-title + .source-meta {
+  margin-top: auto;
+  padding-top: var(--sp-3);
+}
+
+/* ---------------------------------------------------------------------------
+   רשת של כרטיסים.
+
+   הפריסה היא העדפה אחת של המשתמש, ולכן גם מסך שאין בו שורות בכלל —
+   ההגדרות — חייב להיענות לה. בלי זה הכפתור נראה שבור בדיוק במסכים שבהם
+   הוא לא עושה כלום. (מסך המסמך הוא היוצא מן הכלל: שם הפקד מוסתר, app.js.)
+
+   כאן auto-fit ולא auto-fill כמו ברשימה: מסך כרטיסים מחזיק שלושה או ארבעה
+   פריטים, ועמודה ריקה מתוך חמש דוחפת את כולם לצד אחד ומשאירה שליש מסך לבן.
+   auto-fit מקפל את העמודות הריקות, והכרטיסים נפרשים על כל הרוחב.
+--------------------------------------------------------------------------- */
+.card-grid.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--sp-3);
+  align-items: start;
+}
+/* המרווח בין התאים מגיע מ-gap, ולכן המרווח התחתון של הכרטיס הופך לכפילות. */
+.card-grid.is-grid > .card { margin-bottom: 0; }
+
+/* ---------------------------------------------------------------------------
+   שורה ומקור — שני הפריטים הנלחצים שכל התוסף בנוי מהם.
+
+   רקע מגוון במקום מסגרת מלאה. מסגרת ב---color-outline סביב כל פריט הפכה
+   רשימה של עשרים מקורות לעשרים מלבנים כבדים, ובלעה את ההבדל בין פריט רגיל
+   לפריט מסומן — כשהכול ממוסגר, מסגרת אינה אומרת דבר. עכשיו המסגרת שמורה
+   למצבים (המועד הנוכחי, תוכן אישי), והיא נקראת מיד.
+--------------------------------------------------------------------------- */
+.row,
+.source {
+  display: flex;
+  width: 100%;
+  text-align: right;
+  appearance: none;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-ui);
+  font-size: 1em;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease), box-shadow var(--ease);
+}
+.row:hover,
+.source:hover {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary-edge);
+}
+
+.row {
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 11px var(--sp-3);
+}
+.row-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-spacer { flex: 1; }
+.row-count {
+  font-size: 0.82em;
+  color: var(--color-on-surface-variant);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+.row-chevron {
+  display: flex;
+  color: var(--color-on-surface-variant);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+/* ------------------------------------------------------------- שבבים */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.chip {
+  appearance: none;
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-on-surface);
+  font-family: var(--font-ui);
+  font-size: 0.9em;
+  border-radius: var(--radius-pill);
+  padding: 5px 14px;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease), border-color var(--ease);
+}
+.chip:hover { background: var(--color-primary-subtle); }
+.chip.is-active {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary);
+}
+
+/* ------------------------------------------------------ רשימת מקורות */
+.source {
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+}
+/* גוף המקור בנוי מ-span-ים בתוך <button>, כי כפתור אינו יכול להכיל <div>.
+   ה-block מחזיר להם את ההתנהגות שהיו מקבלים כ-div. */
+.source-body { display: block; flex: 1; min-width: 0; }
+.source-title {
+  display: block;
+  font-family: var(--font-main);
+  font-size: var(--font-size-reading);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+/* הנידון: על מה הסעיף. כשיש כזה הוא השורה הראשית, בגופן הקריאה, ושם הספר
+   יורד לראש שורת המידע (render.js) — שם הוא כתובת ולא כותרת. */
+.source-nidon {
+  display: block;
+  font-family: var(--font-main);
+  font-size: var(--font-size-reading);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.source-meta .source-title {
+  display: inline;
+  font-family: var(--font-ui);
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--color-on-surface);
+}
+.source-meta {
+  display: block;
+  font-size: 0.85em;
+  color: var(--color-on-surface-variant);
+  margin-top: 2px;
+}
+/* הסמל אינו חלק מהכותרת אלא תווית של סוג המקור, ולכן הוא עמום ומיושר לשורה
+   הראשונה של השם ולא למרכז הכרטיס. */
+.source-kind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+/* ספר שאינו מותקן: מסגרת מקווקוות ותגית במקום טקסט אפור, שנראה כמו תקלה. */
+.source.is-missing {
+  background: transparent;
+  border: 1px dashed var(--color-line);
+}
+.source.is-missing .source-title,
+.source.is-missing .source-nidon,
+.source.is-missing .source-kind { color: var(--color-on-surface-variant); }
+.source.is-missing .source-kind { background: var(--color-surface-container-high); }
+.state-badge {
+  flex-shrink: 0;
+  align-self: center;
+  font-size: 0.75em;
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+  background: var(--color-surface-container-highest);
+  color: var(--color-on-surface-variant);
+  white-space: nowrap;
+}
+.source.is-personal {
+  border-color: var(--color-primary-edge);
+  border-style: dashed;
+  background: transparent;
+}
+/* שורת מקור שאינה כפתור — "התוכן שלי", ההצעות — עם כפתורים משלה, ובלי
+   הדגשת ריחוף שמבטיחה לחיצה שאין. */
+.source.is-static { cursor: default; }
+.source.is-static:hover { background: var(--color-surface); border-color: var(--color-line); }
+.source.is-personal.is-static:hover { background: transparent; border-color: var(--color-primary-edge); }
+
+/* דיווח על טעות: משולש אדום, אח של כרטיס המקור (render.js), בפינתו השמאלית
+   העליונה. הכרטיס מפנה לו מקום בריפוד, כדי שלא יכסה את התגית "אינו מותקן".
+   המשולש מופיע רק כשמרחפים על המשבצת או מגיעים אליו במקלדת — במסך מגע, שאין
+   בו ריחוף, הוא גלוי תמיד. הכיתוב מצויר מ-data-tip ומופיע מיד בריחוף על
+   המשולש עצמו, בלי ההשהיה של title. */
+.source-item { position: relative; }
+.is-grid > .source-item > .source { height: 100%; }
+.source-item > .source { padding-inline-end: calc(var(--sp-3) + 1.9em); }
+.source-report {
+  position: absolute;
+  top: var(--sp-2);
+  inset-inline-end: var(--sp-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9em;
+  height: 1.9em;
+  padding: 0;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-error);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--ease), background var(--ease);
+}
+.source-report .icon { stroke-width: 2; }
+.source-item:hover .source-report,
+.source-report:focus-visible { opacity: 1; }
+.source-report:hover { background: var(--color-surface-container-high); }
+.source-report::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: 5;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-error);
+  color: var(--color-on-error);
+  font-family: var(--font-ui);
+  font-size: 0.8em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--ease);
+}
+.source-report:hover::after,
+.source-report:focus-visible::after { opacity: 1; }
+@media (hover: none) {
+  .source-report { opacity: 1; }
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.72em;
+  font-family: var(--font-ui);
+  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+  margin-inline-start: var(--sp-2);
+  vertical-align: 0.15em;
+}
+
+/* --------------------------------------------------------- מצבים ריקים */
+.empty {
+  text-align: center;
+  color: var(--color-on-surface-variant);
+  padding: var(--sp-5) var(--sp-4);
+  background: var(--color-primary-tint);
+  border-radius: var(--radius-lg);
+}
+.empty-title {
+  font-weight: 600;
+  color: var(--color-on-surface);
+  margin-bottom: var(--sp-1);
+}
+
+/* ------------------------------------------------------------- טפסים */
+.field { margin-bottom: var(--sp-3); }
+.field-label {
+  display: block;
+  font-size: 0.88em;
+  color: var(--color-on-surface-variant);
+  margin-bottom: var(--sp-1);
+}
+.input, .select, .textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+  font-size: 1em;
+  color: var(--color-on-surface);
+  background: var(--color-surface);
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  transition: border-color var(--ease);
+}
+.textarea { min-height: 64px; resize: vertical; }
+.input:focus, .select:focus, .textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+/* תיבת סימון מקומית נצבעת בכחול של הדפדפן ואינה יודעת דבר על הערכה, ולכן
+   היא מצוירת כאן מחדש: הריבוע ב-primary, והסימן ב-on-primary — ולא לבן
+   קבוע, שנעלם על רקע בהיר בערכה כהה. */
+.check {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0;
+  margin-inline-end: var(--sp-2);
+  vertical-align: -0.2em;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease);
+}
+.check:checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+/* הסימן מצויר בשני קווים ולא בתו, כדי שלא יהיה תלוי בגופן שהמשתמש בחר —
+   ‎'✓'‎ אינו קיים בכל גופן, ומה שמופיע במקומו הוא ריבוע או סימן שאלה. */
+.check:checked::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 34%;
+  top: 14%;
+  width: 24%;
+  height: 50%;
+  border: solid var(--color-on-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.searchbar {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+.searchbar .input { flex: 1; }
+.searchbar.is-inline { margin: 0; }
+
+/* שורת הסבר בראש מסך התוצאות כשהחיפוש מוגבל לנושא אחד. */
+.scope-note {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-3);
+  font-size: 0.88em;
+  color: var(--color-on-surface-variant);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  appearance: none;
+  font-family: var(--font-ui);
+  font-size: 1em;
+  border-radius: var(--radius-pill);
+  padding: 9px 20px;
+  cursor: pointer;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transition: background var(--ease), opacity var(--ease);
+}
+.btn:hover { opacity: 0.88; }
+.btn.is-quiet {
+  background: transparent;
+  border-color: var(--color-line);
+  color: var(--color-primary);
+}
+.btn.is-quiet:hover { background: var(--color-primary-subtle); opacity: 1; }
+.btn.is-danger {
+  background: transparent;
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+.btn-row {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+/* "עוד" בסוף רשימה: באמצע ובמרחק ממנה. צמוד למשבצת האחרונה ובקצה הימני
+   הוא נקרא כחלק ממנה, ולא כהמשך של הרשימה כולה. */
+.btn-row.more-row {
+  justify-content: center;
+  margin: var(--sp-4) 0 var(--sp-2);
+}
+.more-row .btn { min-width: 12em; justify-content: center; }
+
+/* הכוכב של המועד המועדף. מצויר ב-currentColor, ולכן הוא עוקב אחרי הערכה
+   במקום להיות זהוב קבוע שנעלם על רקע כהה. ההבדל בין דלוק לכבוי הוא מילוי
+   ולא רק גוון, כדי שייקרא גם בערכה שבה primary עמום. */
+.star-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  line-height: 1;
+  padding: var(--sp-2);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+.star-btn .icon { width: 1.4em; height: 1.4em; }
+.star-btn:hover { background: var(--color-primary-subtle); }
+.star-btn.is-on { color: var(--color-primary); }
+
+/* כפתור סמל בלי מסגרת. שלוש מסגרות עגולות בפינת שורת הכותרת משכו את העין
+   אל הפקדים במקום אל שם המסך; הרקע מופיע תחת הסמן, וזה מספיק. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  border: none;
+  border-radius: var(--radius-pill);
+  width: 2.2em;
+  height: 2.2em;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--ease), color var(--ease);
+}
+.icon-btn:hover {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary);
+}
+
+/* ---------------------------------------------------------- חלון קופץ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  z-index: 10;
+}
+.modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 520px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 28px var(--color-scrim);
+  animation: modal-in 0.18s cubic-bezier(0.2, 0, 0.2, 1);
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--color-line);
+}
+.modal-title { margin: 0; font-size: 1.05em; font-weight: 600; flex: 1; }
+/* המקום היחיד בחלון שנגלל — כך שהכותרת והכפתורים נשארים גלויים בטופס ארוך. */
+.modal-body { padding: var(--sp-4); overflow-y: auto; }
+.modal-foot {
+  display: flex;
+  gap: var(--sp-2);
+  justify-content: flex-start;
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+}
+.kv dt { color: var(--color-on-surface-variant); }
+.kv dd { margin: 0; }
+
+.notice {
+  display: flex;
+  gap: var(--sp-3);
+  background: var(--color-primary-tint);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-3);
+  font-size: 0.92em;
+}
+
+/* ---------------------------------------------------------------------------
+   סינוני החיפוש: רשת אופקית של בוררים. ברוחב מלא — שורה אחת; בחלון צר
+   הם נשברים לשתיים ולא נערמים לגובה של מסך שלם מעל התוצאות.
+--------------------------------------------------------------------------- */
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+}
+.filters .field { margin-bottom: 0; }
+.filters .field-label { font-size: 0.8em; }
+.filters .select { padding: 6px 9px; font-size: 0.92em; }
+
+
+/* ---------------------------------------------------------------------------
+   מסך עניין: כיווץ שכבות.
+--------------------------------------------------------------------------- */
+
+.layer-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--color-on-surface-variant);
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transform: rotate(-90deg);
+  transition: transform var(--ease), background var(--ease);
+}
+.layer-toggle:hover { background: var(--color-surface-container-high); }
+.layer.is-collapsed .layer-toggle { transform: none; }
+.layer.is-collapsed .section-head { opacity: 0.75; }
+
+/* ---------------------------------------------------------------------------
+   כפתורי פעולה צפים: עגולים, בפינה השמאלית התחתונה, השם בריחוף.
+--------------------------------------------------------------------------- */
+.fab-stack {
+  position: fixed;
+  left: var(--sp-5);
+  bottom: var(--sp-5);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+/* שהכפתורים לא יסתירו את השורה האחרונה בסוף הגלילה. */
+.app-content:has(.fab-stack) { padding-bottom: 150px; }
+.fab {
+  position: relative;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4em;
+  height: 3.4em;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  box-shadow: 0 3px 10px var(--color-scrim);
+  cursor: pointer;
+  transition: transform var(--ease), box-shadow var(--ease), background var(--ease);
+}
+.fab:hover { transform: translateY(-1px); box-shadow: 0 6px 16px var(--color-scrim); }
+.fab .icon { width: 1.5em; height: 1.5em; }
+/* הכפתור המשני (הכוכב) בהיר, כדי שהעין תלך קודם להוספה. */
+.fab.star-btn {
+  padding: 0;
+  background: var(--color-surface-container-high);
+  color: var(--color-on-surface-variant);
+}
+.fab.star-btn:hover { background: var(--color-surface-container-highest); }
+.fab.star-btn.is-on { color: var(--color-primary); }
+/* השם מימין לכפתור, בבועה כהה שנכנסת בהחלקה קלה. */
+.fab::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translate(-4px, -50%);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-on-surface);
+  color: var(--color-surface);
+  font-family: var(--font-ui);
+  font-size: 0.85em;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px var(--color-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ease), transform var(--ease);
+}
+.fab:hover::after,
+.fab:focus-visible::after { opacity: 1; transform: translate(0, -50%); }
+/* בחלון צר הסרגל יושב בתחתית, והכפתורים עולים מעליו. */
+@media (max-width: 640px) {
+  .fab-stack { left: var(--sp-4); bottom: calc(var(--rail-h, 76px) + var(--sp-4)); }
+}
+
+/* ---------------------------------------------------------------------------
+   התצוגה המקדימה של ספר (js/preview.js).
+
+   חלונית בקצה השמאלי של גוף התוסף, כמו החלונית של תוצאות החיפוש באוצריא,
+   לצד המשבצות ולא מעליהן: מגירה צפה (0.17.0) הסתירה את המשבצות שתחתיה.
+   מסך המועד כבר מפוצל לעץ ולמקורות, וחלונית שלישית לצדם מכווצת את
+   המקורות (ב-1400 נשארו להם 435 פיקסלים). לכן מתחת ל-1600 העץ מתקפל כל עוד
+   החלונית פתוחה, וחוזר בסגירה. רק בחלון צר (760, שם גם העץ והמקורות כבר
+   מתחלפים) היא צפה מעל התוכן, ובחלון צר מאוד (640) משאירה את פס הניווט.
+
+   הרוחב יחסי לחלון (vw) ולא לגוף, כי גם הכפתורים הצפים — fixed, ולכן
+   נמדדים מול החלון — זזים לפיו כדי לא לשבת על כפתורי החלונית.
+--------------------------------------------------------------------------- */
+.app-body { position: relative; --preview-w: clamp(280px, 30vw, 520px); }
+.preview {
+  flex: 0 0 var(--preview-w);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: var(--sp-3);
+  margin-inline-start: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.app-body:has(> .preview:not([hidden])) .fab-stack {
+  left: calc(var(--preview-w) + var(--sp-3) + var(--sp-5));
+}
+/* פס הגלילה של המשבצות: מימין לשמאל הוא בצד שמאל שלהן, ולכן כשהחלונית
+   פתוחה הוא נדחק בינה לבין המשבצות. כל עוד היא פתוחה הוא מוסתר; הגלגלת
+   והמקלדת ממשיכות לגלול, ובסגירה הוא חוזר לקצה החלון. */
+.app-body:has(> .preview:not([hidden])) > .app-content { scrollbar-width: none; }
+.app-body:has(> .preview:not([hidden])) > .app-content::-webkit-scrollbar { display: none; }
+.preview-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-primary-tint);
+}
+.preview-titles { flex: 1; min-width: 0; }
+.preview-title {
+  display: block;
+  font-family: var(--font-main);
+  font-size: var(--font-size-reading);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.preview-meta {
+  display: block;
+  font-size: 0.85em;
+  color: var(--color-on-surface-variant);
+  margin-top: 2px;
+}
+/* המקום היחיד בחלונית שנגלל, כמו בחלון הקופץ: הכותרת והכפתורים נשארים. */
+.preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+.preview-text {
+  font-family: var(--font-main);
+  font-size: var(--font-size-reading);
+  line-height: 1.7;
+  text-align: justify;
+  overflow-wrap: break-word;
+}
+.preview-text .pv-head { display: block; margin: var(--sp-2) 0 var(--sp-1); }
+.preview-note { margin: 0; color: var(--color-on-surface-variant); }
+.preview-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--color-line);
+}
+/* המקור שבחלונית: מסגרת מלאה, כמו פריט שנבחר בעץ. */
+.source.is-previewed {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+}
+.icon-btn.is-on { color: var(--color-primary); }
+
+@media (min-width: 761px) and (max-width: 1599px) {
+  .app-body:has(> .preview:not([hidden])) .moed-split { grid-template-columns: minmax(0, 1fr); }
+  .app-body:has(> .preview:not([hidden])) .moed-tree { display: none; }
+}
+@media (max-width: 760px) {
+  .preview {
+    position: absolute;
+    top: var(--sp-3);
+    bottom: var(--sp-3);
+    left: var(--sp-3);
+    width: min(28em, calc(100% - 2 * var(--sp-3)));
+    margin: 0;
+    z-index: 6;
+    box-shadow: 0 8px 28px var(--color-scrim);
+  }
+  .app-body:has(> .preview:not([hidden])) .fab-stack { left: var(--sp-5); }
+}
+@media (max-width: 640px) {
+  .preview { bottom: calc(var(--rail-h, 76px) + var(--sp-2)); }
+}

@@ -1,0 +1,1856 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>e2e test</title>
+<style>
+  /* צבעים מילוליים רק ב-‎:root‎, כמו בתוסף עצמו — בדיקת העיצוב של האורז רצה
+     גם על קבצים מוחרגים, ואזהרה כאן נקראת בדיוק כמו אזהרה על קוד שנשלח. */
+  :root {
+    --color-outline:            #cccccc;
+    --color-ok:                 #2E9E5B;
+    --color-error:              #C62828;
+    --color-on-surface-variant: #555555;
+  }
+  body { font: 13px/1.5 monospace; margin: 0; display: flex; }
+  #out { flex: 1; padding: 12px; white-space: pre-wrap; overflow-y: auto; height: 100vh; box-sizing: border-box; }
+  /* flex-shrink: 0 — חלון Edge חסר-הראש צר מ-900, ובלי זה המסגרת הצטמקה
+     והבדיקות "בחלון רחב" רצו בפועל בפריסה הצרה. */
+  #stage { width: 900px; flex-shrink: 0; height: 100vh; border: 0; border-inline-start: 1px solid var(--color-outline); }
+  .p { color: var(--color-ok); }
+  .f { color: var(--color-error); font-weight: bold; }
+  .h { color: var(--color-on-surface-variant); margin-top: 8px; display: block; }
+</style>
+</head>
+<body>
+<div id="out">running…</div>
+<iframe id="stage" src="about:blank"></iframe>
+<script>
+/* ---------------------------------------------------------------------------
+   בדיקה מקצה לקצה: מריצה את התוסף האמיתי דרך ה-DOM.
+
+   התוסף רץ במסגרת שליד התוצאות, נטען כמו שמשתמש טוען אותו — אותם מסכים,
+   אותם מאזינים, אותן כתיבות שעוברות דרך המארח. שום טענה כאן אינה קוראת
+   לפונקציה של התוסף כדי לגרום למשהו לקרות, אלא רק כדי לקרוא מצב בחזרה:
+   בדיקה שקוראת ל-render() מוכיחה ש-render() רץ, לא שהכפתור שמחובר אליו עובד.
+
+   כל תרחיש טוען את המסגרת מחדש, כך שאף תרחיש אינו יורש מצב מקודמו ואינו
+   משאיר אחריו חלון פתוח למי שבא אחריו.
+
+   המסגרת טוענת את `_preview.html` ולא את `index.html`, כי שם יושב המארח
+   המדומה. שני הגופים חייבים להישאר זהים, ויש כאן טענה שאומרת בדיוק את זה —
+   תצוגה מקדימה שנפרדה מהעמוד האמיתי מפסיקה להעיד עליו.
+
+   הרצה חסרת ראש: `_dev/test.ps1 -Only e2e`, שמחפש בעמוד הגמור את שורת
+   הסיכום — אותו עמוד שרואים כאן.
+--------------------------------------------------------------------------- */
+'use strict';
+
+var T = { pass: 0, fail: 0, lines: [] };
+var frame = document.getElementById('stage');
+function W() { return frame.contentWindow; }
+function D() { return frame.contentDocument; }
+
+/* ‎Store‎, ‎Nav‎ ו-‎Forms‎ מוצהרים ב-const בראש סקריפט רגיל, ולכן הם יושבים
+   בסביבה הלקסיקלית הגלובלית ואינם תכונות של window: ‎frame.contentWindow.Store‎
+   הוא undefined, וכל טענה שנשענת עליו נכשלת בלי קשר לתוסף. eval במסגרת רץ
+   באותו מרחב ורואה אותם. זו גם הסיבה שהתוסף עצמו תולה במפורש את
+   window.CENTRAL_CATALOG — מה שלא נתלה אינו נגיש מבחוץ. */
+function G(name) { return W().eval(name); }
+function S() { return G('Store'); }
+
+function emit(cls, text) { T.lines.push('<span class="' + cls + '">' + text + '</span>'); }
+function section(name) { emit('h', '\n=== ' + name + ' ==='); }
+function ok(label, cond, detail) {
+  if (cond) { T.pass++; emit('p', 'PASS  ' + label); }
+  else { T.fail++; emit('f', 'FAIL  ' + label + (detail === undefined ? '' : '  → ' + detail)); }
+}
+function eq(label, actual, expected) {
+  ok(label, actual === expected,
+     'got ' + JSON.stringify(actual) + ', expected ' + JSON.stringify(expected));
+}
+/* אמירה על המאגר ולא טענה על הקוד — אינה נספרת בתוצאה. _dev/test.ps1 מדפיס
+   את שורות ה-WARN בכל ריצה, כדי שחוסר בתוכן ייאמר בקול בלי לצבוע את הריצה
+   באדום שמפסיק לומר משהו. */
+function warn(text) { emit('h', 'WARN  ' + text); }
+
+/* המתנה שעובדת גם כשאיש אינו מסתכל על העמוד.
+
+   Chrome מחניק טיימרים בעמוד מוסתר: אחרי כמה דקות מחוץ לתצוגה setTimeout
+   נורה לכל היותר פעם בדקה, בלי קשר להשהיה שביקשו. החבילה הזאת היא מאות
+   המתנות קצרות מקצה לקצה, ותחת החנק היא אינה נכשלת אלא זוחלת — צעד בדקה,
+   ונראית בדיוק כמו תקיעה באמצע תרחיש.
+
+   הודעת MessageChannel היא משימה ולא טיימר ואינה נחנקת, ולכן עמוד מוסתר
+   טווה את ההשהיה מתוך הודעות. רק המסלול המוסתר משלם על הטוויה; בחזית נשאר
+   הטיימר הרגיל, שהוא המסלול שכל התזמונים כאן נמדדו מולו. */
+function spin(ms) {
+  return new Promise(function (resolve) {
+    var started = Date.now(), end = started + ms, ticks = 0;
+    var ch = new MessageChannel();
+    function stop() { ch.port1.close(); ch.port2.close(); resolve(); }
+    ch.port1.onmessage = function () {
+      if (Date.now() >= end) return stop();
+      // תחת שעון וירטואלי — וכך _dev/test.ps1 מריץ את העמודים האלה, עם
+      // ‎--virtual-time-budget‎ — הזמן מתקדם רק כשלולאת האירועים ריקה,
+      // ולולאת הודעות תמיד משאירה בה משהו. שעון שלא זז כלל אחרי אלף
+      // פעימות הוא וירטואלי, ההמתנה חסרת משמעות, והטוויה עליו לא תיגמר
+      // לעולם. Edge חסר-ראש מדווח כרגע על עצמו כגלוי ואינו מגיע לכאן; זו
+      // ההגנה ליום שבו יפסיק.
+      if (++ticks > 1000 && Date.now() === started) return stop();
+      ch.port2.postMessage(0);
+    };
+    ch.port2.postMessage(0);
+  });
+}
+function wait(ms) {
+  if (document.hidden) return spin(ms);
+  return new Promise(function (r) { setTimeout(r, ms); });
+}
+
+/** ממתין עד ש-`fn` מחזיר ערך אמיתי. ממשק אסינכרוני מתייצב בקצב שלו, והמתנה
+    קבועה או מרצדת או מבזבזת שניות — ויש כאן הרבה צעדים. */
+async function until(fn, label, timeout) {
+  var end = Date.now() + (timeout || 4000);
+  var lastErr = null;
+  while (Date.now() < end) {
+    var v;
+    try { v = fn(); } catch (e) { v = null; lastErr = e; }
+    if (v) return v;
+    await wait(20);
+  }
+  throw new Error('פקע הזמן בהמתנה ל-' + (label || 'תנאי') +
+                  (lastErr ? ' (' + lastErr.message + ')' : ''));
+}
+
+/* ------------------------------------------------------- הנעת הממשק */
+function q(sel) { return D().querySelector(sel); }
+function qa(sel) { return Array.prototype.slice.call(D().querySelectorAll(sel)); }
+function txt(sel) { var e = q(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }
+
+/** נותן לציור ולכתיבה לאחסון להסתיים. שתיהן אסינכרוניות ושתיהן קצרות. */
+function settle() { return wait(40); }
+
+async function click(sel) {
+  var el = typeof sel === 'string' ? q(sel) : sel;
+  if (!el) throw new Error('אין על מה ללחוץ: ' + sel);
+  el.click();
+  await settle();
+}
+
+/**
+ * מקליד בשורת החיפוש הקבועה ומריץ, כמו משתמש: הקלדה ואז Enter. אין יותר
+ * כפתור "חיפוש" במסך — התיבה יושבת מחוץ ל-#content וזה מה שמפעיל אותה.
+ */
+async function typeSearch(text) {
+  var box = q('#search-input');
+  if (!box) throw new Error('אין תיבת חיפוש');
+  box.value = text;
+  box.dispatchEvent(new (W().Event)('input', { bubbles: true }));
+  box.dispatchEvent(new (W().KeyboardEvent)('keydown', { key: 'Enter', bubbles: true }));
+  await settle();
+}
+
+/** משנה שדה או בורר ומודיע עליו, כמו משתמש. Forms מאזין ל-change. */
+async function set(sel, value) {
+  var el = typeof sel === 'string' ? q(sel) : sel;
+  if (!el) throw new Error('אין שדה: ' + sel);
+  el.value = value;
+  el.dispatchEvent(new (W().Event)('change', { bubbles: true }));
+  await settle();
+}
+
+/* הפרמטרים של העמוד הזה עוברים הלאה למסגרת.
+
+   ‎_dev/test.ps1 -Dates‎ שם את התאריך על כתובת עמוד הבדיקה, והתוסף יושב
+   במסגרת עם כתובת משלה — בלי ההעברה הזאת הסריקה על פני תאריכים רצה ארבע
+   פעמים על אותו יום בדיוק ומדווחת ירוק ארבע פעמים, כלומר כיסוי שאינו קיים.
+   תרחיש שנוקב בתאריך משלו גובר, כי הוא בודק כלל ולא יום. */
+var PAGE_Q = new URLSearchParams(location.search);
+function frameUrl(query) {
+  var out = new URLSearchParams(query || '');
+  ['hmonth', 'hday', 'holidays', 'offline'].forEach(function (k) {
+    if (!out.has(k) && PAGE_Q.has(k)) out.set(k, PAGE_Q.get(k));
+  });
+  out.set('persist', '1');
+  return '_preview.html?' + out.toString();
+}
+
+/** טוען את התוסף במסגרת ומחכה שהמסך הראשון יצויר. */
+async function boot(query) {
+  frame.src = frameUrl(query);
+  await new Promise(function (r) { frame.onload = r; });
+  await until(function () { return S() && S().central && q('#content').children.length; },
+              'ציור ראשון', 10000);
+  await settle();
+}
+
+/** פותח מסך מועד, שבו נמצא כפתור "הוספת תוכן אישי" — מאז שלשונית "התוכן שלי" הוסרה. */
+async function toAddPersonal() {
+  // לחיצה שנייה על הלשונית הפעילה מחזירה לשורש שלה, לרשימת המועדים.
+  await click('[data-tab="moadim"]');
+  await click('[data-tab="moadim"]');
+  await click('[data-act="goMoed"][data-moed="pesach"]');
+}
+
+/** מנקה את האחסון של המארח לפני תרחיש שמתחיל מאפס. */
+async function fresh(query) {
+  // הניקוי חייב לקרות בתוך המקור של המסגרת, ולכן דרך עלייה אחת שנזרקת.
+  frame.src = frameUrl('');
+  await new Promise(function (r) { frame.onload = r; });
+  W().__stub.clear();
+  await boot(query);
+}
+
+/* ===================================================================== */
+async function run() {
+
+/* ----------------------------------------------------------------- */
+section('התצוגה המקדימה מעידה על העמוד האמיתי');
+{
+  // אם שני הגופים נפרדו, כל מה שלמטה בודק עמוד אחר מזה שהמשתמש מקבל.
+  var strip = function (html) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    // הערות נכתבות בנפרד בכל קובץ, וסקריפט המארח קיים רק בתצוגה המקדימה.
+    var walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_COMMENT);
+    var comments = [];
+    while (walker.nextNode()) comments.push(walker.currentNode);
+    comments.forEach(function (c) { c.remove(); });
+    doc.body.querySelectorAll('script[src="_dev_stub.js"]').forEach(function (s) { s.remove(); });
+    return doc.body.innerHTML.replace(/\s+/g, ' ').trim();
+  };
+  var pair = await Promise.all([
+    fetch('index.html').then(function (r) { return r.text(); }),
+    fetch('_preview.html').then(function (r) { return r.text(); })
+  ]);
+  var a = strip(pair[0]), b = strip(pair[1]);
+  ok('גוף _preview.html זהה לגוף index.html', a === b,
+     a === b ? '' : 'אורך ' + a.length + ' מול ' + b.length);
+}
+
+/* ----------------------------------------------------------------- */
+section('עלייה');
+await fresh('hmonth=' + encodeURIComponent('תשרי') + '&hday=10');
+{
+  ok('המאגר נטען', !!S().central, String(!!S().central));
+  ok('מסך המועדים מצויר', qa('[data-act="goMoed"]').length > 0,
+     String(qa('[data-act="goMoed"]').length));
+  eq('הלשונית הפעילה היא מועדים', q('.tab.is-active').getAttribute('data-tab'), 'moadim');
+
+  // הכלל שכל התוסף נשען עליו: החלון הצר מנצח, ולכן בי׳ בתשרי הבאנר אומר
+  // יום כיפור ולא עשרת ימי תשובה — שגם הוא נכון באותו יום.
+  var banner = q('[data-act="goMoed"].banner');
+  ok('יש באנר למועד הנוכחי', !!banner, D().body.innerHTML.slice(0, 200));
+  if (banner) {
+    eq('והוא יום כיפור', banner.getAttribute('data-moed'), 'yom-kippur');
+  }
+
+}
+
+/* ----------------------------------------------------------------- */
+section('המועד הנוכחי ביום שהריצה נקבה בו');
+await fresh();
+{
+  // התרחיש שלמעלה נועל את התאריך כדי לבדוק כלל; זה רץ על היום שהריצה
+  // קיבלה — ‎-Dates‎ מזיז אותו — ובודק שהבאנר תמיד מסכים עם Store.
+  var jd = S().jewishDate;
+  ok('המארח מסר תאריך עברי', !!jd && !!jd.monthName, JSON.stringify(jd));
+  var expected = S().currentMoadim(jd);
+  var banner = q('[data-act="goMoed"].banner');
+  if (expected.length) {
+    ok('יש באנר ליום שיש בו מועד', !!banner, JSON.stringify(expected.map(function (m) { return m.id; })));
+    if (banner) {
+      eq('והוא המועד הראשון שהמאגר מחזיר',
+         banner.getAttribute('data-moed'), expected[0].id);
+    }
+  } else {
+    ok('ביום שאין בו מועד אין באנר', !banner,
+       banner ? banner.getAttribute('data-moed') : '');
+  }
+  ok('מסך המועדים מצויר בכל מקרה', qa('[data-act="goMoed"]').length > 0);
+}
+
+/* ----------------------------------------------------------------- */
+section('התקנה טרייה');
+await fresh('hmonth=' + encodeURIComponent('תשרי') + '&hday=10');
+{
+  // התקנה טרייה אינה מכריזה "המאגר עודכן" על המאגר שהגיע איתה.
+  ok('אין הודעת עדכון בהתקנה טרייה',
+     D().body.textContent.indexOf('המאגר עודכן') === -1);
+  eq('והגרסה נרשמה כנראתה',
+     S().settings.lastSeenRevision, S().central.revision);
+}
+
+/* ----------------------------------------------------------------- */
+section('ניווט');
+{
+  var moedBtn = qa('[data-act="goMoed"]').filter(function (b) {
+    return b.getAttribute('data-moed') === 'pesach';
+  })[0] || qa('[data-act="goMoed"]')[0];
+  var moedId = moedBtn.getAttribute('data-moed');
+  await click(moedBtn);
+
+  ok('מסך המועד נפתח', !q('#btn-back').hidden, 'כפתור חזרה מוסתר');
+
+  // אין מסך "סקירה": בחלונית נפתח הפריט הראשון שבעץ, והוא מסומן בעץ.
+  eq('נתיב המועד', G('Nav').route().t, 'moed');
+  var firstItem = q('.moed-tree .tree-item');
+  ok('יש פריטים בעץ', !!firstItem);
+  ok('הפריט הראשון בעץ מסומן', firstItem && firstItem.classList.contains('is-sel'));
+  ok('ואין בעץ "סקירת המועד"', qa('.moed-tree .tree-item').every(function (b) {
+    return b.textContent.indexOf('סקירת המועד') === -1;
+  }));
+  ok('והחלונית מציגה אותו', !!q('.moed-pane .pane-head') && qa('.moed-pane .source[data-src]').length > 0);
+
+  await click('#btn-back');
+  ok('חזרה מחזירה לרשימת המועדים', q('#btn-back').hidden);
+
+  // כל לשונית נושאת מחסנית משלה: מעבר ללשונית אחרת וחזרה אינו מאבד עומק.
+  await click('[data-act="goMoed"]');
+  await click('[data-tab="search"]');
+  await click('[data-tab="moadim"]');
+  ok('מחסנית הלשונית שורדת מעבר ללשונית אחרת', !q('#btn-back').hidden);
+  await click('#btn-back');
+}
+
+/* ----------------------------------------------------------------- */
+section('אין לשוניות "לפי סוג" ו"התוכן שלי"');
+{
+  eq('בסרגל אין לשונית "לפי סוג"', qa('[data-tab="types"]').length, 0);
+  eq('ואין לשונית "התוכן שלי"', qa('[data-tab="mine"]').length, 0);
+  eq('והניווט אינו מחזיק להן מחסנית',
+     Object.keys(G('Nav').stacks).sort().join(','), 'moadim,search');
+}
+
+/* ----------------------------------------------------------------- */
+section('פריסה: רשימה או רשת');
+{
+  // Render.listClass()/cardsClass() מוסיפים ‎is-grid‎ למיכל הקיים; אין מיכל
+  // שני ואין רכיב שני, וזו בדיוק הטענה.
+  var listSel = '.row-list, .card-grid';
+  var before = q(listSel);
+  ok('יש מיכל רשימה במסך', !!before, txt('#content').slice(0, 60));
+  // ברירת המחדל היא רשת.
+  eq('בהתקנה טרייה הפריסה היא רשת', S().settings.layout, 'grid');
+  ok('והמיכל מסומן is-grid', before.className.indexOf('is-grid') !== -1, before.className);
+  var beforeCls = before.className;
+  await click('#btn-layout');
+  var afterCls = q(listSel).className;
+  ok('הפקד מחליף את מחלקת המיכל', beforeCls !== afterCls, beforeCls + ' → ' + afterCls);
+  ok('והמחלקה is-grid ירדה', afterCls.indexOf('is-grid') === -1, afterCls);
+  eq('וההעדפה נשמרה', S().settings.layout, 'list');
+
+  // ההחלפה היא מחלקה אחת על המיכל ולא רכיב שני, ולכן היא תופסת בכל המסכים
+  // בבת אחת — כולל אלה שלא היו על המסך כשלחצו.
+  await click('[data-act="goMoed"][data-moed="pesach"]');
+  ok('הפריסה תופסת גם במסך אחר', !!q(listSel) && !q('.is-grid'),
+     q(listSel) ? q(listSel).className : 'אין מיכל');
+  await click('[data-tab="moadim"]');
+
+  // והעיקר: היא שורדת סגירה ופתיחה של התוסף.
+  await boot();
+  eq('הפריסה שרדה טעינה מחדש', S().settings.layout, 'list');
+  await click('#btn-layout');
+  eq('וניתן לחזור לרשת', S().settings.layout, 'grid');
+}
+
+/* ----------------------------------------------------------------- */
+section('חיפוש');
+{
+  await click('[data-tab="search"]');
+  var target = S().central.sources.filter(function (s) { return s.kind === 'book'; })[0];
+  var box = q('#search-input');
+  ok('יש תיבת חיפוש', !!box);
+  ok('והיא קבועה מחוץ לתוכן הנגלל', !!q('#globalsearch') && !q('#content #search-input'));
+  await typeSearch(target.title);
+  await until(function () { return qa('[data-act="open"][data-src]').length; }, 'תוצאות חיפוש');
+
+  var found = qa('[data-act="open"][data-src]').map(function (e) { return e.getAttribute('data-src'); });
+  ok('הכותרת המדויקת נמצאת', found.indexOf(target.id) !== -1, found.slice(0, 5).join(','));
+  // תוצאה מציגה את הנתיב שהתאים לה, ולא רק כותרת בלי הקשר.
+  ok('התוצאה נושאת נתיב',
+     D().body.textContent.indexOf('›') !== -1 ||
+     qa('.source-meta').some(function (e) { return e.textContent.trim().length > 0; }));
+
+  // חיפוש שאינו מוצא דבר אומר זאת, ולא משאיר מסך ריק בלי הסבר.
+  await typeSearch('קקקקקקק לא קיים');
+  eq('חיפוש בלי תוצאות אינו מציג מקורות', qa('[data-act="open"][data-src]').length, 0);
+  ok('ואומר שלא נמצא דבר', D().body.textContent.indexOf('לא נמצא') !== -1 ||
+     !!q('.empty'), txt('#content').slice(0, 80));
+  await click('[data-tab="moadim"]');
+}
+
+/* -----------------------------------------------------------------
+   שני תחומי החיפוש. "בנושא זה" אינו סינון נוסף אלא הקשר שנכפה מהמסך
+   שממנו חיפשו, ולכן הוא חייב לצמצם בפועל ולשרוד את המעבר למסך התוצאות. */
+section('תחום החיפוש');
+{
+  // המילה מהמקטע הקודם עדיין בתיבה, והמקטע הזה בודק תחום ולא מילה.
+  q('#search-input').value = '';
+  q('#search-input').dispatchEvent(new (W().Event)('input', { bubbles: true }));
+  await click('[data-tab="moadim"]');
+  ok('במסך הראשי אין נושא לחפש בתוכו', q('#scope-topic').disabled);
+
+  var moed = S().moadim()[0];
+  await click('[data-act="goMoed"][data-moed="' + moed.id + '"]');
+  ok('במסך מועד המתג נפתח', !q('#scope-topic').disabled);
+
+  await click('#scope-topic');
+  ok('והחיפוש עובר למסך התוצאות', !!q('.scope-note'), txt('#content').slice(0, 60));
+  ok('המסך אומר במה הוא מוגבל',
+     txt('.scope-note').indexOf(moed.name) !== -1, txt('.scope-note'));
+  var inTopic = qa('.source[data-src]').length;
+  ok('ויש בו מקורות', inTopic > 0);
+  ok('בוררי המועד והקבוצה אינם מוצגים כשהנושא כפוי', !q('#f-moed'));
+
+  await click('#scope-all');
+  ok('המעבר ל"בהכל" מסיר את ההגבלה', !q('.scope-note'));
+  ok('ו"בנושא זה" נשאר זמין לחזרה', !q('#scope-topic').disabled);
+  ok('המאגר כולו רחב מהמועד האחד',
+     G('Nav').searchState.results.length > inTopic,
+     G('Nav').searchState.results.length + ' מול ' + inTopic);
+
+  // המקטעים הבאים מניחים חיפוש על כל המאגר, והתחום הוא מצב שנשמר.
+  await click('#scope-all');
+  await click('[data-tab="moadim"]');
+}
+
+/* ----------------------------------------------------------------- */
+section('תוכן אישי');
+await fresh();
+{
+  await toAddPersonal();
+  await click('[data-act="addPersonal"]');
+  ok('הטופס נפתח', !q('#modal').hidden);
+
+  await set('[data-f="kind"]', 'link');
+  await set('[data-f="url"]', 'https://otzaria.org/');
+  var titleField = q('[data-f="title"]');
+  titleField.value = 'שיעור שהקלטתי';
+  var noteField = q('[data-f="note"]');
+  if (noteField) noteField.value = 'להאזין לפני החג';
+
+  var moedSel = q('[data-link="0"][data-key="moed"]');
+  await set(moedSel, S().moadim()[0].id);
+  var groupSel = q('[data-link="0"][data-key="group"]');
+  ok('בורר הקבוצה נפתח אחרי בחירת מועד', !groupSel.disabled);
+  await set(groupSel, S().moadim()[0].groups[0].id);
+  await set(q('[data-link="0"][data-key="type"]'), S().types()[0].id);
+
+  await click('[data-fact="savePersonal"]');
+  await until(function () { return S().personal.length === 1; }, 'שמירת תוכן אישי');
+  eq('נשמר פריט אחד', S().personal.length, 1);
+  eq('עם הכותרת שהוקלדה', S().personal[0].title, 'שיעור שהקלטתי');
+  ok('החלון נסגר אחרי שמירה', q('#modal').hidden);
+
+  // שיוך הוא חובה, וזו ההבטחה שמחזיקה את שני צירי הסיווג.
+  eq('השיוך נשמר איתו', S().personal[0].links.length, 1);
+
+  // והוא שורד סגירה ופתיחה של התוסף — זה כל ההבדל בין תוכן אישי לטיוטה.
+  await boot();
+  eq('התוכן האישי שרד טעינה מחדש', S().personal.length, 1);
+}
+
+/* ----------------------------------------------------------------- */
+section('הימלטות');
+await fresh();
+{
+  // המאגר יורד מהרשת והתוכן האישי מוקלד ביד: שניהם לא אמונים באותה מידה.
+  // טקסט שנכנס כתגית הוא הדרך שבה מאגר שהוחלף מריץ קוד בתוך התוסף.
+  var evil = '<img src=x onerror="window.__xss=1">';
+  S().personal = [{
+    id: 'evil-1', kind: 'link', url: 'https://example.com/', title: evil,
+    links: [{ moed: S().moadim()[0].id, group: S().moadim()[0].groups[0].id,
+              type: S().types()[0].id }]
+  }];
+  G('Nav').stacks.moadim = [{ t: 'group', moed: S().moadim()[0].id, group: S().moadim()[0].groups[0].id }];
+  W().render();
+  await settle();
+  ok('הפריט האישי מצויר במסך הקבוצה', D().body.textContent.indexOf('onerror') !== -1);
+  eq('תגית מוזרקת אינה הופכת לאלמנט', D().querySelectorAll('img[src="x"]').length, 0);
+  ok('והיא מוצגת כטקסט', D().body.textContent.indexOf('onerror') !== -1);
+  ok('ולא רץ שום קוד', W().__xss === undefined, String(W().__xss));
+
+  // גרש בתוך ערך שנכנס לתכונה. esc() שנשענה על textContent השאירה גרשיים כמו
+  // שהם, והמזהה הזה סגר את data-id ופתח תכונה משלו — כך נכנס onfocus לתיבת
+  // החיפוש. הטענה למעלה, על תגיות, עברה גם אז.
+  var quoted = 'x" data-pwn="1';
+  S().personal = [{
+    id: quoted, kind: 'link', url: 'https://example.com/', title: 'גרש במזהה',
+    links: [{ moed: S().moadim()[0].id, group: S().moadim()[0].groups[0].id,
+              type: S().types()[0].id }]
+  }];
+  W().render();
+  await settle();
+  ok('הפריט מצויר', D().body.textContent.indexOf('גרש במזהה') !== -1);
+  eq('גרש בערך אינו פותח תכונה חדשה', D().querySelectorAll('[data-pwn]').length, 0);
+  var srcEl = qa('[data-src]').filter(function (e) { return e.getAttribute('data-src') === quoted; })[0];
+  eq('והערך נשמר בתכונה במלואו', srcEl && srcEl.getAttribute('data-src'), quoted);
+
+  // אותו דבר דרך תיבת החיפוש, שהיא המקום שבו זה נמצא בפועל.
+  await click('[data-tab="search"]');
+  await typeSearch('x" autofocus onfocus="window.__pwn=1');
+  var sbox = q('#search-input');
+  ok('מילת חיפוש עם גרש אינה מוסיפה תכונה לתיבה',
+     sbox && !sbox.hasAttribute('onfocus') && !sbox.hasAttribute('autofocus'),
+     sbox ? sbox.outerHTML.slice(0, 160) : 'אין תיבה');
+  eq('והיא נשארת בתיבה כמו שהוקלדה', sbox && sbox.value, 'x" autofocus onfocus="window.__pwn=1');
+  ok('ולא רץ שום קוד', W().__pwn === undefined, String(W().__pwn));
+}
+
+/* ----------------------------------------------------------------- */
+section('בלי אינטרנט');
+await fresh('offline=1');
+{
+  eq('התוסף יודע שאין רשת', S().online, false);
+
+  // בלי רשת מסך המועד עדיין מציג את הספרים.
+  await click('[data-act="goMoed"][data-moed="sukkot"]');
+  ok('בלי רשת הספרים מוצגים', qa('[data-act="open"][data-src]').length > 0,
+     txt('#content').slice(0, 70));
+}
+
+/* ----------------------------------------------------------------- */
+section('אין שום קשר לפורומים');
+await fresh();
+{
+  /* התוסף אינו קשור לפורום לתורה או לשום פורום אחר (הוחלט ב-2026-09-18):
+     אין לוח פורום, אין משיכה של אשכולות, ואין אשכולות במאגר. */
+  eq('אין מודול Forum', W().eval('typeof Forum'), 'undefined');
+  eq('אין מקורות מסוג forum במאגר',
+     S().central.sources.filter(function (x) { return x.kind === 'forum'; }).length, 0);
+  var calls = [];
+  var orig = W().Otzaria.call;
+  W().Otzaria.call = function (method) {
+    if (/^network\./.test(method)) calls.push(method);
+    return orig.apply(this, arguments);
+  };
+  await click('[data-act="goMoed"][data-moed="sukkot"]');
+  await wait(300);
+  W().Otzaria.call = orig;
+  eq('אין לוח פורום במסך המועד', qa('.forum-panel').length, 0);
+  ok('ואין במסך המילה פורום', D().body.textContent.indexOf('פורום') === -1);
+  // התוסף אינו ניגש לרשת בכלל — לא לפורום ולא לעדכון מאגר (הוסר ב-0.13).
+  ok('ואין שום קריאת רשת', calls.length === 0, calls.join(','));
+}
+
+/* ----------------------------------------------------------------- */
+section('התוסף מציג רק את מה שיש באוצריא');
+{
+  /* התוסף אינו נושא מסמכים משלו (הוסרו ב-2026-09-24, יחד עם מסך הקריאה
+     וה-iframe): כל מקור במאגר הוא ספר בספריית אוצריא. */
+  eq('אין מפת מסמכים', typeof W().DOC_FILES, 'undefined');
+  var notBooks = S().central.sources.filter(function (x) { return x.kind !== 'book'; });
+  ok('כל מקורות המאגר הם ספרים', notBooks.length === 0,
+     notBooks.slice(0, 3).map(function (x) { return x.id; }).join(', '));
+  eq('ל-Views אין מסך מסמך', typeof G('Views').doc, 'undefined');
+  eq('ל-Store אין docFile', typeof S().docFile, 'undefined');
+  await click('[data-tab="search"]');
+  await typeSearch('תענית');
+  eq('חיפוש אינו מחזיר מסמך', qa('[data-src^="doc-"]').length, 0);
+  eq('ואין iframe בשום מסך', qa('iframe').length, 0);
+  await click('[data-tab="moadim"]');
+}
+
+/* ----------------------------------------------------------------- */
+section('אין כרטיס הורדת מסמכים');
+{
+  // מסלול ההורדה והתיקייה הוסר כולו.
+  eq('אין כפתור הורדה', qa('[data-act="getDocs"]').length, 0);
+  eq('Store אינו מכיר הורדת מסמכים', typeof S().downloadDocs, 'undefined');
+}
+
+/* ----------------------------------------------------------------- */
+section('ספר שאינו מותקן');
+await fresh();
+{
+  // הבדיקה רצה על מה שמצויר, ולכן היא אינה קורית כלל במסך שאין בו מקורות.
+  // צריך להגיע למסך של קבוצה — וזה גם המקום היחיד שבו הסימון נראה.
+  eq('במסך הפתיחה אין מה לבדוק', Object.keys(S().bookAvailability).length, 0);
+
+  // הספרים שהמארח המדומה אינו מכיר הם אלה שאמורים לחזור כחסרים.
+  var target = null;
+  S().central.sources.some(function (src) {
+    if (src.kind !== 'book') return false;
+    var l = (src.links || [])[0];
+    if (!l) return false;
+    if (src.bookId !== 'ספר התודעה') return false;
+    target = { src: src, link: l };
+    return true;
+  });
+  ok('יש במאגר ספר שאינו מותקן במארח המדומה', !!target,
+     'ספר התודעה לא נמצא במאגר');
+
+  if (target) {
+    await click('[data-act="goMoed"][data-moed="' + target.link.moed + '"]');
+    // השבב בלי data-type הוא "הכול". שבב מסונן מציג רק סוג אחד, והמקור הזה
+    // עלול לא להיות בו — ואז הבדיקה נכשלת על סינון ולא על זמינות.
+    // המקור מצויר תחת "מקור" של הקבוצה שלו בעץ.
+    var curItem = q('.moed-tree .tree-item.is-curated[data-group="' + target.link.group + '"]');
+    if (curItem && !curItem.classList.contains('is-sel')) await click(curItem);
+    await until(function () {
+      return Object.keys(S().bookAvailability).length > 0;
+    }, 'בדיקת זמינות', 10000);
+    ok('זמינות נבדקה אחרי שהמקורות צוירו',
+       Object.keys(S().bookAvailability).length > 0,
+       JSON.stringify(S().bookAvailability).slice(0, 150));
+
+    eq('והספר החסר נרשם כחסר', S().bookAvailability['ספר התודעה'], false);
+
+    // המאגר משותף לכולם והספרייה אינה: מקור שספרו חסר מסומן ולא מוסתר,
+    // אחרת המאגר נראה חסר במקום הספרייה.
+    var el = q('[data-act="open"][data-src="' + target.src.id + '"]');
+    ok('מקור שספרו חסר עדיין מוצג', !!el, target.src.id);
+    if (el) {
+      ok('והוא מסומן ככזה',
+         el.className.indexOf('is-missing') !== -1,
+         el.className);
+      ok('והסיבה כתובה בשורה',
+         el.textContent.indexOf('אינו מותקן') !== -1,
+         el.textContent.replace(/\s+/g, ' ').slice(0, 90));
+    }
+
+    // שם עמום — מסכת שקיימת גם בספרייה וגם כסריקה אישית — מוחזר null
+    // מ-resolveBooks, וחיפוש הכותרות הוא שמכריע. בלעדיו ספר קיים נקרא חסר.
+    var ambiguous = Object.keys(S().bookAvailability).filter(function (k) {
+      return ['ראש השנה', 'פסחים', 'סוכה', 'שבת', 'תענית'].indexOf(k) !== -1;
+    });
+    if (ambiguous.length) {
+      ok('שם עמום אינו נקרא כספר חסר',
+         ambiguous.every(function (k) { return S().bookAvailability[k] === true; }),
+         JSON.stringify(ambiguous.map(function (k) { return k + '=' + S().bookAvailability[k]; })));
+    }
+  }
+}
+
+/* ----------------------------------------------------------------- */
+section('גלילה');
+await fresh();
+{
+  // ה-WebView אינו נגלל מעצמו. בלי זה העמוד נחתך בלי פס גלילה ובלי שגיאה
+  // בשום מקום — הבאג ששבר כמעט כל תוסף קהילתי מוקדם.
+  var body = W().getComputedStyle(D().body);
+  eq('הגוף אינו נגלל', body.overflow === 'hidden' || body.overflowY === 'hidden', true);
+  var content = W().getComputedStyle(q('#content'));
+  ok('החלונית הפנימית כן נגללת',
+     content.overflowY === 'auto' || content.overflowY === 'scroll', content.overflowY);
+}
+
+/* ----------------------------------------------------------------- */
+section('הגלילה נשמרת בציור מחדש');
+await fresh();
+{
+  /* render() איפס את הגלילה בכל קריאה, וגם הציורים האסינכרוניים — אחרי בדיקת
+     הספרים — עברו דרכו: המשתמש גלל, ושנייה אחר כך חזר לראש
+     המסך. עכשיו האיפוס הוא רק במעבר למסך אחר. */
+  await click('[data-act="goMoed"][data-moed="chanuka"]');
+  // ממתינים שסבבי בדיקת הזמינות יסתיימו, כדי שהציור שנבדק יהיה של הכוכב.
+  await wait(500);
+  var pane = q('#content');
+  ok('מסך המועד ארוך מהחלונית', pane.scrollHeight > pane.clientHeight + 200,
+     pane.scrollHeight + ' מול ' + pane.clientHeight);
+  pane.scrollTop = 150;
+  await click('[data-act="star"]');   // מצייר מחדש את אותו מסך
+  ok('ציור מחדש של אותו מסך אינו מאפס את הגלילה', q('#content').scrollTop > 0,
+     String(q('#content').scrollTop));
+  await click('#btn-back');
+  eq('ומעבר למסך אחר מתחיל מלמעלה', q('#content').scrollTop, 0);
+}
+
+/* ----------------------------------------------------------------- */
+section('עניינים: מועד → קבוצה → עניין → מקורות');
+await fresh();
+{
+  /* תחת עניין לא באים מראי המקומות שעל הסדר (מפרשי הדף, נושאי הכלים) אלא
+     מה שאינו על הסדר: תשובות, מערכות למדניות ודרשות. זו הבדיקה של שתי
+     התלונות: ספר אינו נכנס שלם, ונושאי הכלים אינם נכנסים כלל. */
+  var scan = S().allSources().filter(function (s) { return s.origin === 'scan'; });
+  var nosei = scan.filter(function (s) {
+    return /^(משנה ברורה|מגן אברהם|טורי זהב על|באר היטב אורח|ביאור הלכה|כף החיים|מגיד משנה|כסף משנה)/.test(s.bookId);
+  });
+  eq('נושאי הכלים של השו"ע והרמב"ם אינם במאגר העניינים', nosei.length, 0);
+  var shut = scan.filter(function (s) { return s.layer === 'shut'; }).length;
+  var mef = scan.filter(function (s) { return s.layer === 'mefarshim'; }).length;
+  ok('רוב המקורות הם שו"ת, למדנות ודרוש, ולא מפרשים', shut > mef, shut + ' מול ' + mef);
+  ok('כל מקור שייך לעניין ונפתח בשורה משלו',
+     scan.every(function (s) { return s.links[0].topic && typeof s.index === 'number'; }));
+  var py = scan.filter(function (s) { return s.bookId === 'פני יהושע על סוכה'; });
+  ok('פני יהושע על סוכה אינו נכנס שלם: לכל היותר קטעים על נקודות שנידונו הרבה',
+     py.every(function (s) { return s.layer === 'mefarshim' && s.index > 0; }), String(py.length));
+
+  await click('[data-act="goMoed"][data-moed="sukkot"]');
+  ok('מסך המועד אינו מצייר את מקורות הספרייה', qa('.source[data-src]').length < 200,
+     String(qa('.source[data-src]').length));
+  var topicRows = qa('.moed-tree [data-act="treeSel"][data-group="hachana"][data-topic]');
+  ok('ועץ המועד מציג את עניני הקבוצה', topicRows.length >= 5, String(topicRows.length));
+
+  await click('.moed-tree [data-act="treeSel"][data-topic="suk-gova"]');
+  var text = txt('#content');
+  ok('מסך העניין פותח במקור הדין ואחריו השו"ת', /מקור הדין/.test(text) &&
+     /שאלות ותשובות/.test(text) &&
+     text.indexOf('מקור הדין') < text.indexOf('שאלות ותשובות'), text.slice(0, 80));
+  var before = qa('.source[data-src]').length;
+  ok('מצוירים 15 מקורות לכל היותר בכל שכבה', qa('#topic-list .layer').every(function (l) {
+    return l.querySelectorAll('.source[data-src]').length <= 15; }), String(before));
+  // כל משבצת אומרת על מה הסעיף, ולא רק "סימן קכג". מעט סעיפים בלי נידון
+  // (פתיחה של ברכות בלבד, או חסימה בדרך) — ולכן רוב, לא כולם.
+  var withNidon = qa('.source[data-src] .source-nidon').filter(function (e) {
+    return e.textContent.trim().length > 0; }).length;
+  ok('רוב המשבצות במסך העניין נושאות נידון', withNidon >= before * 0.8,
+     withNidon + '/' + before);
+  if (q('[data-act="moreScan"]')) {
+    // "עוד" ממשיך מהמקום שבו עומדים, ואינו מחזיר לראש המסך.
+    var content = q('#content');
+    content.scrollTop = 300;
+    var scrolled = content.scrollTop;
+    await click('[data-act="moreScan"]');
+    ok('"עוד" מוסיף מקורות', qa('.source[data-src]').length > before);
+    ok('ואינו מקפיץ לראש המסך', scrolled > 0 && content.scrollTop === scrolled,
+       scrolled + ' / ' + content.scrollTop);
+  }
+  await click('#btn-back');
+  // בחירה בעץ מחליפה ולא נערמת, ולכן "חזרה" מעניין היא לסקירת המועד.
+  eq('חזרה מעניין שנבחר בעץ מובילה לסקירת המועד', G('Nav').route().t, 'moed');
+
+  await click('[data-tab="search"]');
+  await typeSearch('סוכה');
+  eq('בחיפוש מצוירות 100 תוצאות', qa('.source[data-src]').length, 100);
+  await click('[data-act="moreResults"]');
+  eq('ו"עוד" מוסיף 100', qa('.source[data-src]').length, 200);
+}
+
+/* ----------------------------------------------------------------- */
+section('0.14: מסך העניין מחולק — שכבות, ספרים, סינון');
+await fresh();
+{
+  // העניין הגדול ביותר עם יותר משכבה אחת: שם תקציב משותף בלע את השכבות שאחרי הראשונה.
+  var tops = {};
+  S().allSources().forEach(function (s) {
+    if (s.origin !== 'scan') return;
+    var l = s.links[0];
+    var k = l.moed + '|' + l.group + '|' + l.topic;
+    var t = tops[k] || (tops[k] = { moed: l.moed, group: l.group, topic: l.topic, n: 0, layers: {} });
+    t.n++; t.layers[s.layer || 'lomdut'] = (t.layers[s.layer || 'lomdut'] || 0) + 1;
+  });
+  var big = Object.keys(tops).map(function (k) { return tops[k]; })
+    .filter(function (t) { return Object.keys(t.layers).length > 1; })
+    .sort(function (a, b) { return b.n - a.n; })[0];
+  var nLayers = Object.keys(big.layers).length;
+  var nav = G('Nav');
+  nav.overlay = null; nav.tab = 'moadim';
+  nav.stacks.moadim = [{ t: 'moed', moed: big.moed }, { t: 'group', moed: big.moed, group: big.group },
+                       { t: 'topic', moed: big.moed, group: big.group, topic: big.topic }];
+  W().render(); await settle();
+
+  eq('כל השכבות מופיעות ברינדור הראשון', qa('#topic-list .layer').length, nLayers);
+  eq('שבב לכל שכבה, ועוד "הכול"', qa('#topic-list .layer-chips [data-act="filterLayer"]').length, nLayers + 1);
+  ok('"הכול" מסומן בפתיחה', q('.layer-chips [data-act="filterLayer"][data-layer=""]')
+     .getAttribute('aria-pressed') === 'true');
+
+  // שבב שכבה מסנן: רק השכבה שלו נשארת, והמספר שעליו הוא מה שמוצג.
+  var lastChip = qa('.layer-chips [data-act="filterLayer"]').pop();
+  var pickLayer = lastChip.getAttribute('data-layer');
+  await click(lastChip);
+  eq('שבב שכבה משאיר רק את השכבה שלו', qa('#topic-list .layer').map(function (l) { return l.id; }).join(),
+     'lyr-' + pickLayer);
+  eq('והנתיב זוכר את השכבה', G('Nav').route().layer, pickLayer);
+  ok('והשבב מסומן', q('.layer-chips [data-layer="' + pickLayer + '"]').getAttribute('aria-pressed') === 'true');
+  eq('המספר שעל השבב הוא מספר המקורות בשכבה', +q('.layer-chips [data-layer="' + pickLayer + '"] .chip-count').textContent,
+     big.layers[pickLayer]);
+  await click('.layer-chips [data-act="filterLayer"][data-layer=""]');
+  eq('"הכול" מחזיר את כל השכבות', qa('#topic-list .layer').length, nLayers);
+  // שכבה שאינה בעניין (נתיב ישן) אינה מרוקנת את המסך.
+  G('Nav').route().layer = 'no-such-layer'; W().render(); await settle();
+  eq('שכבה שאינה קיימת מציגה את כולן', qa('#topic-list .layer').length, nLayers);
+  G('Nav').route().layer = ''; W().render(); await settle();
+
+  // "עוד" בשכבה אחת אינו נוגע באחרות.
+  var more = q('[data-act="moreScan"][data-layer]');
+  if (more) {
+    var lid = more.getAttribute('data-layer');
+    var counts = function () { return qa('#topic-list .layer').map(function (l) {
+      return l.id + ':' + l.querySelectorAll('.source[data-src]').length; }); };
+    var c0 = counts();
+    await click(more);
+    var c1 = counts();
+    ok('"עוד" מגדיל רק את השכבה שלו', c0.every(function (x, i) {
+      return (x.split(':')[0] === 'lyr-' + lid) ? +c1[i].split(':')[1] > +x.split(':')[1] : x === c1[i]; }),
+      c0.join(',') + ' → ' + c1.join(','));
+  }
+
+  // כיווץ שכבה, ושמירתו אחרי מעבר למסך אחר וחזרה.
+  var first = q('#topic-list .layer');
+  var fid = first.id;
+  await click(first.querySelector('[data-act="toggleLayer"]'));
+  eq('כיווץ מסתיר את מקורות השכבה', D().getElementById(fid).querySelectorAll('.source').length, 0);
+  ok('והכותרת נשארת', !!D().getElementById(fid).querySelector('.section-head'));
+  var src = q('#topic-list .source[data-src]');
+  nav.push({ t: 'group', moed: big.moed, group: big.group }); await settle();
+  await click('#btn-back');
+  eq('הכיווץ נשמר אחרי חזרה', D().getElementById(fid).querySelectorAll('.source').length, 0);
+  await click(D().getElementById(fid).querySelector('[data-act="toggleLayer"]'));
+  ok('והרחבה מחזירה אותם', D().getElementById(fid).querySelectorAll('.source').length > 0);
+  ok('אין במסך העניין תיבת סינון או כפתורי מיון וסינון', !q('#topic-filter') && !q('.topic-tools') &&
+     !q('[data-act="topicView"]') && !q('[data-act="topicToggle"]'));
+  ok('הכפתורים הצפים מופיעים גם במסך העניין, וההוספה יודעת את הקבוצה',
+     !!q('.fab-stack [data-act="star"]') &&
+     (q('.fab-stack [data-act="addPersonal"]') || {}).getAttribute &&
+     q('.fab-stack [data-act="addPersonal"]').getAttribute('data-group') === big.group);
+  // העץ דביק: המקורות נגללים לצדו, והוא נשאר בראש החלונית.
+  var pane = q('.app-content');
+  var tree = q('.moed-tree');
+  pane.scrollTop = 0;
+  var treeTop0 = tree.getBoundingClientRect().top;
+  pane.scrollTop = 600;
+  ok('המקורות נגללים', pane.scrollTop > 0, String(pane.scrollTop));
+  var paneTop = pane.getBoundingClientRect().top + parseFloat(W().getComputedStyle(pane).paddingTop);
+  ok('והעץ נשאר בראש החלונית', Math.abs(tree.getBoundingClientRect().top - paneTop) < 2 &&
+     tree.getBoundingClientRect().top <= treeTop0, tree.getBoundingClientRect().top + ' / ' + paneTop);
+  ok('והעץ אינו גבוה מהחלונית', tree.getBoundingClientRect().bottom <= pane.getBoundingClientRect().bottom + 1);
+
+  // שבבי השכבות נעוצים בראש החלונית, בלי פס פתוח מעליהם.
+  var chipsRow = q('.layer-chips');
+  ok('בגלילה שבבי השכבות נעוצים בראש החלונית',
+     Math.abs(chipsRow.getBoundingClientRect().top - pane.getBoundingClientRect().top) < 2,
+     chipsRow.getBoundingClientRect().top + ' / ' + pane.getBoundingClientRect().top);
+  var under = D().elementFromPoint(chipsRow.getBoundingClientRect().left + 4, pane.getBoundingClientRect().top + 3);
+  ok('ומקור שנגלל מתחתם אינו נראה מעליהם', !!under && !!under.closest('.layer-chips'),
+     under ? under.className : 'אין');
+  // לחיצה על שבב מעומק הרשימה מחזירה את ראש הרשימה אל מתחת לשבבים.
+  await click(qa('.layer-chips [data-act="filterLayer"]').pop());
+  var firstSrc = q('#topic-list .source[data-src]');
+  ok('סינון מעומק הרשימה מציג את ראשה', !!firstSrc &&
+     firstSrc.getBoundingClientRect().top >= q('.layer-chips').getBoundingClientRect().bottom - 1 &&
+     firstSrc.getBoundingClientRect().top < pane.getBoundingClientRect().bottom,
+     firstSrc ? firstSrc.getBoundingClientRect().top + ' / ' + q('.layer-chips').getBoundingClientRect().bottom : 'אין');
+  await click('.layer-chips [data-act="filterLayer"][data-layer=""]');
+  pane.scrollTop = 0;
+  nav.push({ t: 'group', moed: big.moed, group: big.group }); await settle();
+  ok('והם מופיעים גם במסך הקבוצה', qa('.fab-stack .fab').length === 2);
+  await click('#btn-back');
+}
+
+/* ----------------------------------------------------------------- */
+section('ממשק 0.10: לוח השנה, שורת הדרך, קבוצות ועניינים');
+await fresh();
+{
+  // לוח השנה: כל מועד במאגר מופיע כתגית אחת בדיוק, והנוכחי מסומן.
+  eq('כל מועד הוא תגית בלוח השנה', qa('.moed-chip').length, S().moadim().length);
+  // התאריך יכול לבוא מ-‎_dev/test.ps1 -Dates‎, ולכן ההשוואה היא למועד שהתוסף חישב.
+  var nowMoed = G('Nav').currentMoed;
+  var cur = q('.moed-chip.is-current');
+  eq('המועד הנוכחי מסומן בלוח', cur ? cur.getAttribute('data-moed') : null,
+     nowMoed ? nowMoed.id : null);
+  if (nowMoed) ok('והחודש שלו מסומן', !!cur.closest('.month.is-now'));
+  ok('במסך הראשי שורת הדרך היא התאריך', txt('#page-crumbs').length > 0 && !q('#page-crumbs .crumb'));
+
+  // מועד → קבוצה → עניין, ואז קפיצה בשורת הדרך ישר לשורש.
+  await click('[data-act="goMoed"][data-moed="sukkot"]');
+  eq('במסך מועד העץ מחזיק את כל הקבוצות', qa('.moed-tree .tree-grp').length,
+     S().moedById('sukkot').groups.length);
+  ok('העניינים גלויים בעץ', qa('.moed-tree [data-act="treeSel"][data-topic]').length > 0);
+  eq('שורת הדרך במסך מועד: "מועדים"', txt('#page-crumbs .crumb'), 'מועדים');
+
+  await click(q('.moed-tree [data-act="treeSel"][data-topic]'));
+  ok('עניין בעץ מוביל למסך העניין', !!q('.page-head') && S().topicById(
+     G('Nav').route().topic) !== null, JSON.stringify(G('Nav').route()));
+  eq('ושורת הדרך מחזיקה מועדים › סוכות',
+     qa('#page-crumbs .crumb').map(function (e) { return e.textContent; }).join('›'),
+     'מועדים›סוכות');
+
+  await click(qa('#page-crumbs .crumb')[1]);
+  eq('לחיצה על "סוכות" בשורת הדרך חוזרת למועד', G('Nav').route().t, 'moed');
+  await click('#page-crumbs .crumb');
+  eq('ולחיצה על "מועדים" חוזרת לשורש', G('Nav').route().t, 'home');
+  ok('ואין חץ חזרה בשורש', q('#btn-back').hidden);
+
+  // התחום "כאן" גלוי רק כשיש נושא פתוח.
+  ok('במסך הראשי אין מתג תחום', q('#scope-topic').disabled);
+  await click('[data-act="goMoed"][data-moed="sukkot"]');
+  ok('במסך מועד המתג זמין', !q('#scope-topic').disabled);
+}
+
+/* ----------------------------------------------------------------- */
+section('אודות');
+await fresh();
+{
+  // המספר בחלון מול המספר בקובץ. פעם אחת הם כבר נפרדו, ואין שום מסך שמראה
+  // את שניהם זה לצד זה — מלבד הבדיקה הזאת.
+  var manifest = await fetch('manifest.json').then(function (r) { return r.json(); });
+  ok('המניפסט אינו מבקש הרשאת רשת', manifest.permissions.indexOf('network.access') === -1);
+  ok('ואינו מצהיר על רשימת היתר', !manifest.network);
+  await click('#btn-about');
+  ok('חלון אודות נפתח', !q('#modal').hidden);
+  var body = q('#modal-body').textContent;
+  ok('הגרסה בחלון היא הגרסה שבמניפסט',
+     body.indexOf(manifest.version) !== -1,
+     'manifest ' + manifest.version + ' | ' + body.replace(/\s+/g, ' ').slice(0, 90));
+  ok('וגרסת המאגר מוצגת',
+     body.indexOf(S().central.revision) !== -1, S().central.revision);
+  await click('[data-fact="cancel"]');
+  ok('ונסגר', q('#modal').hidden);
+}
+
+/* ----------------------------------------------------------------- */
+section('אין מסך הגדרות');
+await fresh();
+{
+  // מסך ההגדרות הוסר כולו (0.14.4): הכפתור, המסך, הגיבוי וההגדרה היחידה.
+  ok('אין כפתור הגדרות בסרגל', !q('#btn-settings'));
+  eq('אין מסך הגדרות', typeof G('Views').settings, 'undefined');
+  eq('ואין ייבוא גיבוי', typeof S().importPersonal, 'undefined');
+}
+
+/* ----------------------------------------------------------------- */
+section('לחיצה כפולה, boot שני');
+await fresh();
+{
+  var g0 = S().moedById('pesach').groups[0];
+  var link0 = { moed: 'pesach', group: g0.id, type: S().types()[0].id };
+
+  // לחיצה כפולה על "שמירה": רשומה אחת. הטיוטה ממולאת ישירות והטופס נבנה
+  // ממנה מחדש, כמו אחרי הקלדה.
+  await toAddPersonal();
+  await click('[data-act="addPersonal"]');
+  var F = G('Forms');
+  F.draft.kind = 'link'; F.draft.title = 'כפול'; F.draft.url = 'https://example.com/';
+  F.draft.links = [link0];
+  F.rerender();
+  var save = q('[data-fact="savePersonal"]');
+  save.click(); save.click();
+  await until(function () { return q('#modal').hidden; }, 'סגירת החלון');
+  await settle();
+  eq('לחיצה כפולה על שמירה יוצרת רשומה אחת',
+     S().personal.filter(function (p) { return p.title === 'כפול'; }).length, 1);
+
+  // boot שני (אוצריא יכולה לשלוח אותו מחדש) אינו מצמיד מאזינים פעמיים.
+  W().Otzaria.emit('plugin.boot', { app: {}, theme: null, connectivity: { isOnline: true } });
+  await settle();
+  await toAddPersonal();
+  await click('[data-act="addPersonal"]');
+  F.draft.kind = 'link'; F.draft.title = 'אחרי boot שני'; F.draft.url = 'https://example.com/2';
+  F.draft.links = [link0];
+  F.rerender();
+  await click('[data-fact="savePersonal"]');
+  await until(function () { return q('#modal').hidden; }, 'סגירת החלון אחרי boot שני');
+  await settle();
+  eq('אחרי boot שני שמירה יוצרת רשומה אחת',
+     S().personal.filter(function (p) { return p.title === 'אחרי boot שני'; }).length, 1);
+
+  // מסנן "קישורים" שנבחר עם רשת אינו נשאר פעיל בלי רשת.
+  G('Nav').searchState.filters.kind = 'online';
+  S().online = false;
+  await click('[data-tab="search"]');
+  eq('בלי רשת מסנן הקישורים מתאפס', G('Nav').searchState.filters.kind, '');
+  S().online = true;
+}
+
+/* ----------------------------------------------------------------- */
+section('פקדים: מתג אחד לתחום, אודות בפאנל צר, סגירת טופס');
+await fresh();
+{
+  await click('[data-act="goMoed"][data-moed="sukkot"]');
+  await click('#scope-topic');
+  await typeSearch('סוכה');
+  ok('במסך התוצאות יש הערת תחום', !!q('.scope-note'));
+  eq('אבל אין בו כפתור "חיפוש בכל המאגר" — המתג בסרגל הוא הדרך',
+     qa('[data-act="scopeAll"]').length, 0);
+  await click('#scope-all');
+  eq('והמתג בסרגל מרחיב את התחום', G('Nav').searchState.scope, 'all');
+
+  // בפאנל צר "אודות" נשאר נגיש (קודם הוסתר מתחת ל-640px).
+  frame.style.width = '400px';
+  await settle();
+  ok('בפאנל צר כפתור אודות גלוי', W().getComputedStyle(q('#btn-about')).display !== 'none');
+  frame.style.width = '';
+  await settle();
+
+  // טופס מלוכלך: לחיצה מחוץ לחלון שואלת; טופס נקי נסגר בשקט.
+  await toAddPersonal();
+  await click('[data-act="addPersonal"]');
+  var askedBefore = W().__stub.asked.length;
+  q('#modal').click();
+  await settle();
+  ok('טופס נקי נסגר בלחיצה בחוץ בלי לשאול',
+     q('#modal').hidden && W().__stub.asked.length === askedBefore);
+  await click('[data-act="addPersonal"]');
+  q('#d-title').value = 'הקלדה שלא נשמרה';
+  W().__stub.answerConfirm(false);
+  q('#modal').click();
+  await settle();
+  ok('טופס מלוכלך — לחיצה בחוץ שואלת', W().__stub.asked.length > askedBefore);
+  ok('ו"לא" משאיר אותו פתוח', !q('#modal').hidden);
+  W().__stub.answerConfirm(true);
+  q('#modal').click();
+  await settle();
+  ok('ו"כן" סוגר', q('#modal').hidden);
+}
+
+/* ----------------------------------------------------------------- */
+section('נגישות: לשוניות, מתגים, החלון הקופץ והפוקוס');
+await fresh();
+{
+  eq('הלשונית הפעילה מסומנת aria-current', q('.tab.is-active').getAttribute('aria-current'), 'page');
+  ok('והאחרות לא', qa('.tab:not(.is-active)').every(function (t) { return t.getAttribute('aria-current') === 'false'; }));
+  eq('מתג התחום הפעיל מסומן aria-pressed', q('#scope-all').getAttribute('aria-pressed'), 'true');
+  eq('החלון הקופץ מקושר לכותרתו', q('#modal .modal').getAttribute('aria-labelledby'), 'modal-title');
+
+  await toAddPersonal();
+  var opener = q('[data-act="addPersonal"]');
+  opener.focus();
+  await click(opener);
+  ok('הפוקוס נכנס לחלון', q('#modal').contains(D().activeElement), D().activeElement && D().activeElement.id);
+  // שינוי סוג המקור בונה את הטופס מחדש — והפוקוס נשאר על הבורר.
+  var kind = q('#d-kind');
+  kind.focus();
+  await set(kind, 'link');
+  eq('אחרי בנייה מחדש הפוקוס נשאר על הבורר', D().activeElement && D().activeElement.id, 'd-kind');
+  ok('לבורר השיוך יש תווית מקושרת', !!q('label[for="d-link-0-moed"]') && !!q('#d-link-0-moed'));
+  await click('[data-fact="cancel"]');
+  ok('ואחרי סגירה הפוקוס חוזר למה שפתח', D().activeElement === q('[data-act="addPersonal"]'),
+     D().activeElement && (D().activeElement.id || D().activeElement.className));
+
+  // מסך המועד: הכוכב הוא מתג עם aria-pressed, ותגיות הסינון גם.
+  await click('[data-tab="moadim"]');
+  await click('[data-act="goMoed"][data-moed="sukkot"]');
+  eq('הכוכב מדווח על מצבו', q('[data-act="star"]').getAttribute('aria-pressed'), 'false');
+  await click('[data-act="star"]');
+  eq('ואחרי לחיצה — דולק', q('[data-act="star"]').getAttribute('aria-pressed'), 'true');
+  eq('שורת הדרך משתמשת בשם הלשונית מהסרגל', txt('#page-crumbs .crumb'), txt('.tab[data-tab="moadim"] .rail-label'));
+
+  // שינוי מסנן במסך התוצאות אינו מקפיץ את הפוקוס לשורת החיפוש.
+  await typeSearch('סוכה');
+  var typeSel = q('#f-type');
+  typeSel.focus();
+  await set(typeSel, S().types()[0].id);
+  ok('הפוקוס נשאר על בורר הסינון', D().activeElement !== q('#search-input'),
+     D().activeElement && D().activeElement.id);
+}
+
+/* ----------------------------------------------------------------- */
+section('מסננים, שבבי סוג, קפיצה, עריכה, ייצוא וייבוא');
+await fresh();
+{
+  var g0 = S().moedById('pesach').groups[0];
+  var link0 = { moed: 'pesach', group: g0.id, type: S().types()[0].id };
+
+  // סינון במסך התוצאות מצמצם; החלפת מועד מאפסת את הקבוצה שנבחרה.
+  await typeSearch('סוכה');
+  var before = G('Nav').searchState.results.length;
+  ok('יש תוצאות לסינון', before > 0, String(before));
+  await set('#f-moed', 'pesach');
+  ok('סינון מועד מצמצם את התוצאות', G('Nav').searchState.results.length < before,
+     G('Nav').searchState.results.length + ' < ' + before);
+  ok('ובורר הקבוצה מופיע רק אחרי בחירת מועד', !!q('#f-group'));
+  await set('#f-group', g0.id);
+  eq('הקבוצה נבחרה', G('Nav').searchState.filters.group, g0.id);
+  await set('#f-moed', 'sukkot');
+  eq('החלפת מועד מאפסת את הקבוצה', G('Nav').searchState.filters.group, '');
+  await set('#f-kind', 'docs');
+  ok('סינון "מסמכים" משאיר רק מסמכים',
+     G('Nav').searchState.results.every(function (r) { return r.source.kind === 'doc' || r.source.kind === 'file'; }));
+
+  // שבבי הסוג במסך הקבוצה: השבב הפעיל מסומן, הרשימה מצטמצמת, והתגיות מצייתות.
+  await click('[data-tab="moadim"]');
+  await click('[data-act="goMoed"][data-moed="sukkot"]');
+  await click('.moed-tree .tree-item.is-curated[data-moed="sukkot"]');
+  var chips = qa('[data-act="filterType"]');
+  ok('יש שבבי סינון לפי סוג', chips.length > 1, String(chips.length));
+  var total = qa('.source[data-src]').length;
+  var topicsBefore = qa('[data-act="goTopic"]').length;
+  var pick = chips[1].getAttribute('data-type');
+  await click(chips[1]);
+  eq('השבב שנבחר מסומן', q('[data-act="filterType"][aria-pressed="true"]').getAttribute('data-type'), pick);
+  eq('והנתיב זוכר את הסינון', G('Nav').route().type, pick);
+  ok('הרשימה אינה גדלה בסינון', qa('.source[data-src]').length <= total);
+  ok('וגם תגיות העניינים לא', qa('[data-act="goTopic"]').length <= topicsBefore);
+  await click('[data-act="filterType"][data-type=""]');
+  eq('"הכול" מבטל את הסינון', G('Nav').route().type, '');
+
+  await click('#btn-back');
+
+}
+
+/* ----------------------------------------------------------------- */
+section('פאנל צר, ערכת נושא');
+await fresh();
+{
+  // בפאנל צר הסרגל יורד לתחתית.
+  await click('[data-tab="moadim"]');
+  frame.style.width = '400px';
+  await settle();
+  eq('בפאנל צר הסרגל בתחתית', W().getComputedStyle(q('.app-body')).flexDirection, 'column-reverse');
+  ok('והתוכן עדיין נגלל בתוך המסך', q('#content').clientHeight > 0 && q('#content').clientHeight < 812);
+  frame.style.width = '';
+  await settle();
+
+  // ערכת נושא מהמארח: הצבע הראשי והדרגות הנגזרות ממנו.
+  W().Otzaria.emit('theme.changed', { colorScheme: { primary: '#123456', outline: '#abc' } });
+  var rootStyle = D().documentElement.style;
+  eq('הצבע הראשי מהערכה', rootStyle.getPropertyValue('--color-primary'), '#123456');
+  eq('והדרגה הנגזרת ממנו', rootStyle.getPropertyValue('--color-primary-tint'), '#1234560F');
+  eq('צבע בן שלוש ספרות מורחב', rootStyle.getPropertyValue('--color-line'), '#aabbcc33');
+  W().Otzaria.emit('theme.changed', { colorScheme: { primary: 'rebeccapurple' } });
+  eq('שם צבע נכנס כמו שהוא', rootStyle.getPropertyValue('--color-primary'), 'rebeccapurple');
+  eq('ואינו שובר את הדרגות', rootStyle.getPropertyValue('--color-primary-tint'), '#1234560F');
+}
+
+/* ----------------------------------------------------------------- */
+section('הטופס: אימות, חיפוש ספר, קובץ, שיוכים');
+await fresh();
+{
+  var warnings = [];
+  var orig4 = W().Otzaria.call;
+  W().Otzaria.call = function (method, payload) {
+    if (method === 'ui.showWarning') warnings.push(String(payload.message || ''));
+    return orig4.apply(this, arguments);
+  };
+  await toAddPersonal();
+  await click('[data-act="addPersonal"]');
+
+  await click('[data-fact="savePersonal"]');
+  await settle();
+  ok('בלי כותרת אין שמירה', !q('#modal').hidden && S().personal.length === 0);
+  ok('וההודעה מסבירה מה חסר', warnings.length && /כותרת/.test(warnings[warnings.length - 1]), warnings.join(' | '));
+
+  q('#d-title').value = 'ספר';
+  await click('[data-fact="savePersonal"]');
+  await settle();
+  ok('ספר בלי שם ספר אינו נשמר', /ספר/.test(warnings[warnings.length - 1]), warnings[warnings.length - 1]);
+
+  // חיפוש ספר בספרייה המדומה ובחירה מהתוצאות.
+  q('#d-book').value = 'שולחן ערוך';
+  await click('[data-fact="findBook"]');
+  await until(function () { return q('[data-fact="pickBook"]'); }, 'תוצאות חיפוש ספר');
+  await click('[data-fact="pickBook"]');
+  ok('בחירת ספר ממלאת את שם הספר', G('Forms').draft.bookId.indexOf('שולחן ערוך') !== -1, G('Forms').draft.bookId);
+  ok('והתוצאות נעלמות', !q('[data-fact="pickBook"]'));
+
+  // שיוך חסר: מועד בלי קבוצה וסוג.
+  await click('[data-fact="savePersonal"]');
+  await settle();
+  ok('בלי שיוך שלם אין שמירה', /שיוך/.test(warnings[warnings.length - 1]), warnings[warnings.length - 1]);
+
+  // שורת שיוך שנייה נוספת ונמחקת.
+  await click('[data-fact="addLink"]');
+  eq('שורת שיוך שנייה נוספה', qa('[data-link="1"]').length, 3);
+  await click('[data-fact="delLink"][data-i="1"]');
+  eq('ונמחקה', qa('[data-link="1"]').length, 0);
+
+  // קובץ מהמחשב: המארח המדומה מחזיר קובץ לדוגמה.
+  await set('#d-kind', 'file');
+  await click('[data-fact="pickFile"]');
+  await until(function () { return G('Forms').draft.token === 'tok-1'; }, 'בחירת קובץ');
+  ok('שם הקובץ מוצג בטופס', D().body.textContent.indexOf('שיעור לדוגמה.pdf') !== -1);
+
+  // קישור שאינו http.
+  await set('#d-kind', 'link');
+  q('#d-url').value = 'ftp://x/';
+  await click('[data-fact="savePersonal"]');
+  await settle();
+  ok('כתובת שאינה http נדחית', /http/.test(warnings[warnings.length - 1]), warnings[warnings.length - 1]);
+
+  W().Otzaria.call = orig4;
+  await click('[data-fact="cancel"]');
+}
+
+/* ----------------------------------------------------------------- */
+section('בלי רשת הקישור נעלם מכל המסכים');
+await fresh('offline=1');
+{
+  var g1 = S().moedById('pesach').groups[0];
+  var row = await S().addPersonal({ kind: 'link', title: 'קישור לבדיקה', url: 'https://example.com/x',
+                                    links: [{ moed: 'pesach', group: g1.id, type: S().types()[0].id }] });
+  ok('המארח מדווח שאין רשת', S().online === false);
+  await click('[data-act="goMoed"][data-moed="pesach"]');
+  ok('בלי רשת הקישור אינו במסך המועד', !q('[data-src="' + row.id + '"]'));
+  await click(q('.moed-tree .tree-item.is-curated[data-group="' + g1.id + '"]') ||
+              q('.moed-tree [data-act="treeSel"][data-group="' + g1.id + '"]'));
+  ok('מסך הקבוצה נפתח', !!q('.page-head'));
+  ok('והקישור אינו בו', !q('[data-src="' + row.id + '"]'));
+  ok('ואין בו כותרת "קישורים"', qa('.section-title').every(function (e) {
+    return e.textContent.trim() !== 'קישורים';
+  }));
+}
+
+/* ----------------------------------------------------------------- */
+section('מועד שכל מקורותיו מהסריקה נפתח בעניין הראשון');
+/* הסקירה הוסרה: במועד כזה היא הציגה "0 מקורות" בכל קבוצה והפנתה לרשימה
+   שבצד. עכשיו החלונית פותחת את העניין הראשון שבעץ. */
+await fresh();
+{
+  await click('[data-act="goMoed"][data-moed="sheelat-geshamim"]');
+  eq('נתיב המועד', G('Nav').route().t, 'moed');
+  var sg = q('.moed-tree .tree-item.is-sel');
+  ok('העניין הראשון מסומן בעץ', !!sg && sg === q('.moed-tree [data-act="treeSel"][data-topic]'));
+  eq('וכותרת החלונית היא שמו', txt('.moed-pane .pane-head-name'),
+     sg ? S().topicById(sg.getAttribute('data-topic')).name : '');
+  ok('והמקורות שלו מצוירים', qa('.moed-pane .source[data-src]').length > 0);
+  ok('ואין "0 מקורות"', !/(^|[^\d])0 מקורות/.test(txt('.moed-pane')));
+  ok('ו"הצעת מקור למאגר" נשארה', !!q('.moed-pane [data-act="suggest"]'));
+  // שבב שכבה עובד גם כשהעניין נפתח מנתיב המועד.
+  var lc = q('.moed-pane [data-act="filterLayer"][data-layer]:not([data-layer=""])');
+  if (lc) {
+    await click(lc);
+    eq('שבב שכבה נשמר על הנתיב', G('Nav').route().layer, lc.getAttribute('data-layer'));
+  }
+}
+
+/* ----------------------------------------------------------------- */
+section('0.15: מסך מועד בשתי עמודות — עץ מימין, מקורות משמאל');
+await fresh();
+{
+  var nav = G('Nav');
+  await click('[data-act="goMoed"][data-moed="pesach"]');
+  var tree = q('.moed-tree'), paneEl = q('.moed-pane');
+  ok('בחלון רחב העץ והחלונית זה לצד זה', !!tree && !!paneEl &&
+     tree.getBoundingClientRect().left > paneEl.getBoundingClientRect().right - 1,
+     tree && paneEl ? tree.getBoundingClientRect().left + ' / ' + paneEl.getBoundingClientRect().right : 'חסר');
+  ok('העץ מימין', tree.getBoundingClientRect().right > q('#content').getBoundingClientRect().right - 60);
+  ok('בכניסה למועד הפריט הראשון בעץ מסומן', q('.moed-tree .tree-item').classList.contains('is-sel'));
+  ok('ובלי has-sel, כדי שבחלון צר יוצג העץ', !q('.moed-split').classList.contains('has-sel'));
+  // כותרת הקבוצה מעל הפריטים שלה, בכל קבוצה — גם אחרי הראשונה. פסיק תלוי
+  // ב-CSS צירף פעם את `.tree-grp + .tree-grp` לכלל ה-flex של הכותרת.
+  ok('כל קבוצה בעץ נערמת אנכית', qa('.moed-tree .tree-grp').every(function (g) {
+    var h = g.querySelector('.tree-grp-head'), it = g.querySelector('.tree-item');
+    return W().getComputedStyle(g).display !== 'flex' &&
+      (!it || it.getBoundingClientRect().top >= h.getBoundingClientRect().bottom - 1);
+  }));
+  ok('אין בעץ שורה ריקה',qa('.moed-tree .tree-count').every(function (c) { return +c.textContent > 0; }));
+
+  // בחירה בעץ: החלונית מתחלפת, העץ נשאר, והבחירה מסומנת.
+  var items = qa('.moed-tree [data-act="treeSel"][data-topic]');
+  ok('יש לפחות שני עניינים בעץ של פסח', items.length >= 2, String(items.length));
+  var t1 = items[0].getAttribute('data-topic'), t2 = items[items.length - 1].getAttribute('data-topic');
+  await click(items[0]);
+  eq('לחיצה על עניין פותחת אותו', nav.route().topic, t1);
+  ok('העץ עדיין במסך', !!q('.moed-tree'));
+  var selEl = q('.moed-tree .tree-item.is-sel');
+  eq('העניין מסומן בעץ', selEl && selEl.getAttribute('data-topic'), t1);
+  eq('ולקוראי מסך', selEl && selEl.getAttribute('aria-current'), 'page');
+  eq('כותרת החלונית היא שם העניין', txt('.pane-head-name'), S().topicById(t1).name);
+  var depth = nav.stack().length;
+  await click('.moed-tree [data-act="treeSel"][data-topic="' + t2 + '"]');
+  eq('בחירה שנייה מחליפה ואינה נערמת', nav.stack().length, depth);
+  eq('והעניין השני פתוח', nav.route().topic, t2);
+
+  // "מקור" של קבוצה: המקורות שנערכו ביד.
+  var cur = q('.moed-tree .tree-item.is-curated');
+  if (cur) {
+    await click(cur);
+    eq('"מקור" פותח את הקבוצה', nav.route().t, 'group');
+    eq('לקבוצה שבה הוא יושב', nav.route().group, cur.getAttribute('data-group'));
+    ok('ומסומן', q('.moed-tree .tree-item.is-curated.is-sel') !== null);
+    eq('מספר המקורות בעץ הוא מה שבחלונית', qa('.moed-pane .source[data-src]').length,
+       +q('.moed-tree .tree-item.is-sel .tree-count').textContent);
+  }
+  await click('#btn-back');
+  eq('"חזרה" מבחירה בעץ מחזירה למסך המועד', nav.route().t, 'moed');
+
+  // הנידון הוא השורה הראשית, ושם הספר בשורת המידע.
+  await click('.moed-tree [data-act="treeSel"][data-topic="' + t1 + '"]');
+  var withN = q('.moed-pane .source .source-nidon');
+  ok('במקור עם נידון, הנידון הוא השורה הראשונה', !!withN &&
+     withN.parentNode.firstElementChild === withN);
+  ok('ושם הספר בשורת המידע שמתחתיו', !!withN &&
+     !!withN.parentNode.querySelector('.source-meta .source-title'));
+
+  // קבוצה שכווצה בעץ נשארת מכווצת אחרי בחירה בקבוצה אחרת.
+  var grps = qa('.moed-tree .tree-grp');
+  var closeId = grps.filter(function (g) { return g.getAttribute('data-group') !== nav.route().group; })[0]
+    .getAttribute('data-group');
+  var det = q('.moed-tree .tree-grp[data-group="' + closeId + '"]');
+  det.open = false;
+  await settle();
+  await click('.moed-tree [data-act="treeSel"][data-topic="' + t2 + '"]');
+  ok('קבוצה שכווצה נשארת מכווצת', !q('.moed-tree .tree-grp[data-group="' + closeId + '"]').open);
+  q('.moed-tree .tree-grp[data-group="' + closeId + '"]').open = true;
+  await settle();
+
+  // העץ אינו קופץ לראשו כשבוחרים בו עניין שבאמצע הרשימה.
+  tree = q('.moed-tree');
+  if (tree.scrollHeight > tree.clientHeight + 100) {
+    tree.scrollTop = 120;
+    var mid = qa('.moed-tree [data-act="treeSel"][data-topic]').filter(function (b) {
+      return b.offsetTop > tree.scrollTop + 40 && b.offsetTop + b.offsetHeight < tree.scrollTop + tree.clientHeight - 40;
+    })[0];
+    if (mid) {
+      var before = tree.scrollTop;
+      await click(mid);
+      eq('העץ נשאר באותה גלילה אחרי בחירה', q('.moed-tree').scrollTop, before);
+    }
+  }
+
+  // נתיב שהגיע מבחוץ גולל את הבחירה לתוך העץ.
+  var lastItem = qa('.moed-tree [data-act="treeSel"][data-topic]').pop();
+  q('.moed-tree').scrollTop = 0;
+  nav.stack().length = 1;
+  nav.push({ t: 'topic', moed: 'pesach', group: lastItem.getAttribute('data-group'),
+             topic: lastItem.getAttribute('data-topic') });
+  await settle();
+  tree = q('.moed-tree');
+  var picked = q('.moed-tree .tree-item.is-sel');
+  ok('עניין שנפתח מבחוץ גלוי בעץ', picked.offsetTop >= tree.scrollTop &&
+     picked.offsetTop + picked.offsetHeight <= tree.scrollTop + tree.clientHeight,
+     picked.offsetTop + ' / ' + tree.scrollTop + '+' + tree.clientHeight);
+
+  // חלון צר: ירידה במדרגות.
+  nav.tab = 'moadim'; nav.stacks.moadim = [{ t: 'moed', moed: 'pesach' }];
+  W().render(); await settle();
+  frame.style.width = '400px';
+  await settle();
+  var disp = function (sel) { var e = q(sel); return e ? W().getComputedStyle(e).display : 'חסר'; };
+  ok('בחלון צר, בנתיב המועד רואים את העץ', disp('.moed-tree') !== 'none');
+  eq('ולא את החלונית', disp('.moed-pane'), 'none');
+  await click('.moed-tree [data-act="treeSel"][data-topic="' + t1 + '"]');
+  eq('בחירה בחלון צר מסתירה את העץ', disp('.moed-tree'), 'none');
+  ok('ומציגה את המקורות', disp('.moed-pane') !== 'none' && qa('.moed-pane .source[data-src]').length > 0);
+  ok('וחץ החזרה גלוי', !q('#btn-back').hidden);
+  await click('#btn-back');
+  ok('"חזרה" בחלון צר מחזירה לעץ', disp('.moed-tree') !== 'none' && disp('.moed-pane') === 'none');
+  var curN = q('.moed-tree .tree-item.is-curated');
+  if (curN) {
+    await click(curN);
+    var pt = q('.moed-pane .pane-topics');
+    if (pt) ok('בחלון צר תגיות העניינים שבקבוצה גלויות', disp('.moed-pane .pane-topics') !== 'none');
+    await click('#btn-back');
+  }
+  frame.style.width = '';
+  await settle();
+  if (q('.moed-tree .tree-item.is-curated')) {
+    await click('.moed-tree .tree-item.is-curated');
+    if (q('.moed-pane .pane-topics')) {
+      eq('בחלון רחב התגיות מוסתרות, כי העץ כבר מציג אותן', disp('.moed-pane .pane-topics'), 'none');
+    }
+  }
+}
+
+
+/* ----------------------------------------------------------------- */
+section('0.17: ספר מוצג קודם בתצוגה מקדימה');
+await fresh();
+{
+  /* כמו בספרייה ובתוצאות החיפוש של אוצריא: לחיצה על ספר מציגה את הקטע שלו
+     בחלונית, ורק "פתיחה בספר" או לחיצה כפולה פותחות לשונית קריאה. */
+  var opened = [], urls = [];
+  var holdNext = false, held = null, failNext = false;
+  /* רושם את מה שנפתח. נקרא שוב אחרי boot(), כי טעינה מחדש בונה Otzaria חדש. */
+  var spy = function () {
+    var orig = W().Otzaria.call;
+    W().Otzaria.call = function (m, p) {
+      if (m === 'reader.openBook' || m === 'reader.openBookAtRef') opened.push({ m: m, p: p });
+      if (m === 'app.openUrl') urls.push(p.url);
+      var self = this, args = arguments;
+      // תשובה שמתעכבת עד שהבדיקה משחררת אותה — בלי טיימר, שנחנק בעמוד מוסתר.
+      if (m === 'library.getLinkContent' && holdNext) {
+        holdNext = false;
+        return new Promise(function (r) { held = function () { r(orig.apply(self, args)); }; });
+      }
+      if (m === 'library.getLinkContent' && failNext) {
+        failNext = false;
+        return Promise.resolve({ success: true, data: { items: [{ content: 'שגיאה: מאגר לא מאותחל' }] } });
+      }
+      return orig.apply(self, args);
+    };
+  };
+  spy();
+  // כותרת החלונית כפי ש-txt() קורא אותה: הנידון, ובלעדיו שם המקור.
+  var headOf = function (src) { return String(src.nidon || src.title).replace(/\s+/g, ' ').trim(); };
+  /* השורה הראשונה שהמארח המדומה מחזיר לשורה n: כל חמישים שורה כותרת. */
+  var lineText = function (name, n) {
+    return n % 50 === 0 ? 'סימן ' + (n / 50 + 1) : name + ' · שורה ' + n;
+  };
+  var rowOf = function (src) { return q('.source[data-act="open"][data-src="' + src.id + '"]'); };
+  var fire = function (src, type, detail) {
+    rowOf(src).dispatchEvent(new (W().MouseEvent)(type, { bubbles: true, cancelable: true, detail: detail }));
+  };
+  var pressEsc = function () {
+    D().body.dispatchEvent(new (W().KeyboardEvent)('keydown', { key: 'Escape', bubbles: true }));
+  };
+  ok('בהתקנה טרייה התצוגה המקדימה דלוקה', S().settings.preview === true &&
+     q('#btn-preview').getAttribute('aria-pressed') === 'true');
+
+  // "ספר התודעה" — המארח המדומה אינו מכיר אותו. הדרך אליו כמו בסעיף "ספר שאינו מותקן".
+  var missing = S().central.sources.filter(function (s) {
+    return s.bookId === 'ספר התודעה' && (s.links || []).length;
+  })[0];
+  if (missing) {
+    await click('[data-act="goMoed"][data-moed="' + missing.links[0].moed + '"]');
+    var missItem = q('.moed-tree .tree-item.is-curated[data-group="' + missing.links[0].group + '"]');
+    if (missItem && !missItem.classList.contains('is-sel')) await click(missItem);
+    await until(function () { return S().bookAvailability['ספר התודעה'] === false; }, 'בדיקת זמינות', 10000);
+  }
+  var missingRow = missing && rowOf(missing);
+  if (missingRow) {
+    await click(missingRow);
+    ok('ספר שאינו מותקן: החלונית אומרת זאת',
+       !q('#preview').hidden && txt('#preview-body').indexOf('אינו מותקן') !== -1, txt('#preview-body'));
+    eq('ואינה מנסה לפתוח אותו', opened.length, 0);
+    await click('#preview-close');
+    ok('ה-X סוגר את החלונית', q('#preview').hidden);
+  } else {
+    warn('לא נמצאה שורה של "ספר התודעה" במסך — המקרה של ספר חסר לא נבדק');
+  }
+
+  // לחיצה על הלשונית הפעילה מחזירה לרשימת המועדים.
+  await click('[data-tab="moadim"]');
+  await click('[data-act="goMoed"][data-moed="pesach"]');
+  var rows = await until(function () {
+    var r = qa('.source[data-act="open"][data-src]').filter(function (e) {
+      var s = S().sourceById(e.getAttribute('data-src'));
+      return s && s.kind === 'book' && s.index > 0 && S().bookAvailability[s.bookId] === true;
+    });
+    return r.length >= 2 ? r : null;
+  }, 'שני מקורות של ספרים מותקנים', 10000);
+  var srcA = S().sourceById(rows[0].getAttribute('data-src'));
+  var srcB = S().sourceById(rows[1].getAttribute('data-src'));
+  var atA = await S().locate(srcA), atB = await S().locate(srcB);
+  var nextHeadA = Math.floor(atA.index / 50) * 50 + 50;
+
+  fire(srcA, 'click', 1);
+  await until(function () { return q('#preview .preview-text'); }, 'טקסט בתצוגה המקדימה');
+  ok('לחיצה על ספר פותחת את התצוגה המקדימה', !q('#preview').hidden);
+  eq('ואינה פותחת את הספר', opened.length, 0);
+  ok('הקטע מתחיל בשורה שהספר ייפתח בה',
+     txt('#preview-body').indexOf(lineText(atA.name, atA.index)) === 0,
+     txt('#preview-body').slice(0, 60) + ' / ' + lineText(atA.name, atA.index));
+  ok('ונעצר לפני הכותרת הבאה', txt('#preview-body').indexOf(lineText(atA.name, nextHeadA)) === -1);
+  eq('בראש החלונית מה שבראש השורה', txt('#preview-title'), headOf(srcA));
+  eq('והשורה שבחלונית מסומנת', (q('.source.is-previewed') || { getAttribute: function () {} })
+     .getAttribute('data-src'), srcA.id);
+  ok('בלחיצת עכבר המיקוד אינו קופץ לחלונית', !q('#preview').contains(D().activeElement));
+  /* רוחב 900: לצד המשבצות ולא מעליהן — מגירה צפה (0.17.0) הסתירה את מה
+     שתחתיה. במסך מועד העץ מתקפל כל עוד החלונית פתוחה. */
+  eq('החלונית לצד המשבצות', W().getComputedStyle(q('#preview')).position, 'static');
+  ok('ואינה מכסה אף חלק מהתוכן',
+     q('#preview').getBoundingClientRect().right <= q('#content').getBoundingClientRect().left + 1,
+     q('#preview').getBoundingClientRect().right + ' מול ' + q('#content').getBoundingClientRect().left);
+  eq('העץ של המועד מתקפל כשהיא פתוחה', W().getComputedStyle(q('.moed-tree')).display, 'none');
+  /* מימין לשמאל פס הגלילה של המשבצות בצד שמאל שלהן — בדיוק בין החלונית
+     לבינן. נבדק בסגנון ולא ברוחב: Edge חסר-ראש מצייר פסים צפים ברוחב 0. */
+  eq('פס הגלילה של המשבצות מוסתר כל עוד היא פתוחה',
+     W().getComputedStyle(q('#content')).scrollbarWidth, 'none');
+
+  /* ציור מחדש של אותו מסך — כמו אחרי בדיקת הזמינות האסינכרונית — מחליף את
+     השורות; הסימון והחלונית נשארים. לחיצה (כוכב) הייתה סוגרת: היא בחוץ. */
+  W().eval('render()');
+  await settle();
+  ok('ציור מחדש של אותו מסך משאיר את החלונית', !q('#preview').hidden);
+  ok('ואת הסימון על השורה החדשה', rowOf(srcA) && rowOf(srcA).classList.contains('is-previewed'));
+
+  // "המשך": תקלה חולפת משאירה את הכפתור; הניסיון הבא מוסיף את השורות.
+  failNext = true;
+  await click('#preview-more');
+  ok('תקלה ב"המשך" אומרת זאת', txt('#preview-body').indexOf('לא הצלחתי לקרוא את ההמשך') !== -1);
+  ok('ואינה מעלימה את הכפתור', !q('#preview-more').hidden);
+  var before = txt('#preview-body').length;
+  await click('#preview-more');
+  await until(function () {
+    return txt('#preview-body').indexOf(lineText(atA.name, nextHeadA)) !== -1;
+  }, '"המשך"');
+  ok('"המשך" מוסיף את השורות שאחרי הקטע', txt('#preview-body').length > before);
+  ok('והודעת התקלה ירדה', txt('#preview-body').indexOf('לא הצלחתי') === -1);
+
+  await click('#preview-open');
+  eq('"פתיחה בספר" פותחת את הספר', opened.length, 1);
+  eq('באותה שורה שבתצוגה', opened[0] && opened[0].p.index, atA.index);
+  eq('ובשם שהספרייה מכירה', opened[0] && opened[0].p.bookId, atA.name);
+
+  /* לחיצה כפולה בחלונית פותחת את הספר, כמו הכפתור. הרצף כמו בדפדפן:
+     mousedown ו-click לכל לחיצה (detail 1, 2), ואחריהם dblclick. כל אחד
+     מהשלבים יכול לשבור משהו: הלחיצות עוברות דרך "לחיצה בחוץ סוגרת". */
+  var mouse = function (el, type, detail, at) {
+    el.dispatchEvent(new (W().MouseEvent)(type, Object.assign(
+      { bubbles: true, cancelable: true, detail: detail }, at || {})));
+  };
+  var dbl = function (first, second, at) {
+    mouse(first, 'mousedown', 1, at); mouse(first, 'click', 1, at);
+    var el = second ? second() : first;
+    mouse(el, 'mousedown', 2, at); mouse(el, 'click', 2, at); mouse(el, 'dblclick', 2, at);
+  };
+  // אירוע סינתטי אינו מסמן מילה, ולכן הסימון נוצר כאן — אחרת הבדיקה עוברת גם בלעדיו.
+  W().getSelection().selectAllChildren(q('#preview-body .preview-text'));
+  ok('לפני הלחיצה הכפולה יש סימון בטקסט', !W().getSelection().isCollapsed);
+  dbl(q('#preview-body .preview-text'));
+  await settle();
+  eq('לחיצה כפולה על הטקסט בחלונית פותחת את הספר — פעם אחת', opened.length, 2);
+  eq('ובשורה שבתצוגה, כמו הכפתור', opened[1] && opened[1].p.index, atA.index);
+  ok('והחלונית נשארת פתוחה', !q('#preview').hidden);
+  ok('והסימון שבחלונית מתבטל', W().getSelection().isCollapsed);
+  dbl(q('#preview-title'));
+  await settle();
+  eq('גם על הכותרת שבראש החלונית', opened.length, 3);
+  dbl(q('#preview-more'));
+  await settle();
+  eq('לחיצה כפולה על "המשך" אינה פותחת', opened.length, 3);
+  dbl(q('#preview-open'));
+  await settle();
+  eq('לחיצה כפולה על "פתיחה בספר" פותחת פעם אחת ולא שתיים', opened.length, 4);
+  // לחיצה כפולה על גוף החלונית מחוץ לטקסט — כן; על פס הגלילה שלו — לא.
+  var bodyBox = q('#preview-body').getBoundingClientRect();
+  dbl(q('#preview-body'), null,
+      { clientX: bodyBox.left + bodyBox.width / 2, clientY: bodyBox.top + bodyBox.height / 2 });
+  await settle();
+  eq('לחיצה כפולה על שטח ריק בחלונית פותחת', opened.length, 5);
+  var bar = q('#preview-body').offsetWidth - q('#preview-body').clientWidth;
+  if (bar > 0) {
+    dbl(q('#preview-body'), null, { clientX: bodyBox.left + bar / 2, clientY: bodyBox.top + 20 });
+    await settle();
+    eq('לחיצה כפולה על פס הגלילה של החלונית אינה פותחת', opened.length, 5);
+  } else {
+    warn('לגוף החלונית אין פס גלילה ברוחב (פסים צפים) — הלחיצה על הפס לא נבדקה');
+  }
+
+  /* בחלון צר החלונית נפתחת מעל המשבצת, ולחיצה כפולה על משבצת מסתיימת בה.
+     לחיצה ישנה על כפתור בחלונית אינה מכריעה אותה: הלחיצה הראשונה של הזוג
+     נרשמת גם מחוץ לחלונית. */
+  mouse(q('#preview-more'), 'mousedown', 1);
+  mouse(rowOf(srcB), 'mousedown', 1); mouse(rowOf(srcB), 'click', 1);
+  await until(function () { return txt('#preview-title') === headOf(srcB); }, 'B בחלונית');
+  var landed = q('#preview-body').firstElementChild;
+  mouse(landed, 'mousedown', 2); mouse(landed, 'click', 2); mouse(landed, 'dblclick', 2);
+  await settle();
+  eq('לחיצה כפולה על משבצת שהסתיימה בחלונית פותחת אותה', opened.length, 6);
+  eq('את המקור החדש', opened[5] && opened[5].p.index, atB.index);
+  // וכשהלחיצה השנייה נוחתת על "פתיחה בספר" — גם היא פותחת, פעם אחת.
+  mouse(rowOf(srcA), 'mousedown', 1); mouse(rowOf(srcA), 'click', 1);
+  await until(function () { return txt('#preview-title') === headOf(srcA); }, 'A בחלונית');
+  mouse(q('#preview-open'), 'mousedown', 2); mouse(q('#preview-open'), 'click', 2);
+  mouse(q('#preview-open'), 'dblclick', 2);
+  await settle();
+  eq('לחיצה כפולה על משבצת שהסתיימה על "פתיחה בספר" פותחת פעם אחת', opened.length, 7);
+  eq('את המקור שבחלונית', opened[6] && opened[6].p.index, atA.index);
+
+  /* סימון טקסט בגרירה שמשתחררת מחוץ לחלונית: ה-click מגיע לאב המשותף,
+     מחוץ לה, ואינו סוגר אותה. לחיצה שהתחילה בחוץ — כן. */
+  mouse(q('#preview-body').firstElementChild, 'mousedown', 1);
+  mouse(q('#content'), 'click', 1);
+  ok('גרירה מתוך החלונית שמשתחררת בחוץ אינה סוגרת אותה', !q('#preview').hidden);
+  mouse(q('#page-title'), 'mousedown', 1); mouse(q('#page-title'), 'click', 1);
+  ok('לחיצת עכבר שמתחילה בחוץ סוגרת', q('#preview').hidden);
+  /* מקלדת: ל-Enter על כפתור בחוץ (detail 0) אין mousedown, והערך שנשאר
+     מלחיצה בחלונית שלא הסתיימה ב-click (לחיצה ימנית) אינו שלו. */
+  fire(srcA, 'click', 1);
+  await until(function () { return q('#preview .preview-text'); }, 'A נפתח');
+  mouse(q('#preview-body').firstElementChild, 'mousedown', 1);
+  q('#page-title').click();
+  ok('Enter על כפתור בחוץ סוגר גם אחרי לחיצה בחלונית', q('#preview').hidden);
+  fire(srcA, 'click', 1);
+  await until(function () {
+    return txt('#preview-title') === headOf(srcA) && q('#preview .preview-text');
+  }, 'A חוזר לחלונית');
+
+  fire(srcB, 'click', 1);
+  await until(function () { return txt('#preview-title') === headOf(srcB); }, 'מקור שני');
+  ok('לחיצה על מקור אחר מחליפה את התצוגה', !q('#preview').hidden);
+  fire(srcB, 'click', 1);
+  await settle();
+  ok('לחיצה חוזרת על אותו מקור סוגרת', q('#preview').hidden);
+  eq('ואינה פותחת', opened.length, 7);
+
+  // "המשך" שממתין לתשובה בזמן שעוברים למקור אחר אינו נועל את הכפתור שלו.
+  fire(srcB, 'click', 1);
+  await until(function () { return !q('#preview').hidden && !q('#preview-more').hidden; }, 'B פתוח');
+  holdNext = true;
+  await click('#preview-more');
+  await until(function () { return held; }, '"המשך" ממתין');
+  fire(srcA, 'click', 1);
+  await until(function () { return txt('#preview-title') === headOf(srcA) && !q('#preview-more').hidden; }, 'A פתוח');
+  ok('"המשך" של המקור החדש אינו נעול', !q('#preview-more').disabled);
+  var lenA = txt('#preview-body').length;
+  held(); held = null;
+  await settle();
+  eq('והתשובה המאוחרת אינה נדבקת לקטע החדש', txt('#preview-body').length, lenA);
+  fire(srcA, 'click', 1);
+  await settle();
+
+  // תקלה חולפת בקריאה הראשונה: הודעה וכפתור לניסיון נוסף, לא "אין תצוגה".
+  failNext = true;
+  fire(srcA, 'click', 1);
+  await until(function () { return q('#preview-retry'); }, 'כפתור ניסיון נוסף');
+  ok('תקלה בקריאה הראשונה אומרת זאת', txt('#preview-body').indexOf('לא הצלחתי לקרוא את הקטע') !== -1);
+  /* לחיצה כפולה על "ניסיון נוסף": הלחיצה הראשונה מציירת את הגוף מחדש, והשנייה
+     נוחתת על הטקסט החדש. זה עדיין לחיצה כפולה על כפתור, ולא בקשה לפתוח. */
+  var openedBeforeRetry = opened.length;
+  dbl(q('#preview-retry'), function () { return q('#preview-body').firstElementChild; });
+  await until(function () { return q('#preview .preview-text'); }, 'הקטע אחרי ניסיון נוסף');
+  eq('לחיצה כפולה על "ניסיון נוסף" אינה פותחת את הספר', opened.length, openedBeforeRetry);
+  ok('והניסיון הנוסף מציג את הקטע', txt('#preview-body').indexOf(lineText(atA.name, atA.index)) === 0);
+  fire(srcA, 'click', 1);
+  await settle();
+
+  // תשובה מאוחרת של A אחרי שכבר נבחר B אינה דורסת את B.
+  holdNext = true;
+  fire(srcA, 'click', 1);
+  await until(function () { return held; }, 'הבקשה של A');
+  fire(srcB, 'click', 1);
+  await until(function () {
+    return txt('#preview-body').indexOf(lineText(atB.name, atB.index)) === 0;
+  }, 'הקטע של B');
+  held();
+  await settle();
+  ok('תשובה מאוחרת של מקור שהוחלף נזרקת',
+     txt('#preview-title') === headOf(srcB) &&
+     txt('#preview-body').indexOf(lineText(atB.name, atB.index)) === 0,
+     txt('#preview-title') + ' / ' + txt('#preview-body').slice(0, 40));
+
+  // לחיצה בכל מקום מחוץ לחלונית סוגרת אותה; לחיצה בתוכה — לא.
+  await click('#preview-body');
+  ok('לחיצה בתוך החלונית אינה סוגרת', !q('#preview').hidden);
+  await click('#page-title');
+  ok('לחיצה מחוץ לחלונית סוגרת אותה', q('#preview').hidden);
+  ok('והעץ חוזר', W().getComputedStyle(q('.moed-tree')).display !== 'none');
+  ok('ופס הגלילה של המשבצות חוזר', W().getComputedStyle(q('#content')).scrollbarWidth !== 'none');
+  fire(srcB, 'click', 1);
+  await until(function () { return !q('#preview').hidden; }, 'פתיחה מחדש');
+  await click('#btn-about');
+  ok('גם לחיצה על כפתור בסרגל סוגרת', q('#preview').hidden && !q('#modal').hidden);
+  pressEsc();
+  await settle();
+
+  /* Esc סוגר את החלונית — אבל כשחלון קופץ פתוח, את החלון קודם. לחיצה שפותחת
+     חלון קופץ כבר סוגרת את החלונית, ולכן החלון נפתח כאן ישירות. */
+  fire(srcB, 'click', 1);
+  await until(function () { return !q('#preview').hidden; }, 'פתיחה מחדש');
+  W().eval("Forms.mode = 'text'; Forms.open('בדיקה', '<p>x</p>', '')");
+  ok('חלון קופץ פתוח מעל התצוגה', !q('#modal').hidden && !q('#preview').hidden);
+  pressEsc();
+  await settle();
+  ok('Esc ראשון סוגר את החלון הקופץ ולא את התצוגה', q('#modal').hidden && !q('#preview').hidden);
+  pressEsc();
+  await settle();
+  ok('Esc שני סוגר את התצוגה', q('#preview').hidden);
+
+  // מקלדת: Enter על שורה (click עם detail 0) מעביר את המיקוד ל"פתיחה בספר",
+  // ו-Esc מחזיר אותו לשורה.
+  fire(srcA, 'click', 0);
+  await settle();
+  eq('ממקלדת המיקוד עובר ל"פתיחה בספר"', D().activeElement && D().activeElement.id, 'preview-open');
+  pressEsc();
+  await settle();
+  eq('וסגירה מחזירה אותו לשורה', D().activeElement && D().activeElement.getAttribute('data-src'), srcA.id);
+
+  // לחיצה כפולה: הדפדפן שולח click, click (detail 2) ו-dblclick.
+  var n0 = opened.length;
+  fire(srcB, 'click', 1); fire(srcB, 'click', 2); fire(srcB, 'dblclick', 2);
+  await settle();
+  eq('לחיצה כפולה פותחת בספר — פעם אחת', opened.length, n0 + 1);
+  ok('והתצוגה נשארת על המקור', !q('#preview').hidden && txt('#preview-title') === headOf(srcB));
+  // על המקור שכבר בחלונית הלחיצה הראשונה סוגרת אותה; הכפולה מחזירה.
+  fire(srcB, 'click', 1); fire(srcB, 'click', 2); fire(srcB, 'dblclick', 2);
+  await settle();
+  eq('כפולה על המקור שבחלונית — פותחת פעם אחת', opened.length, n0 + 2);
+  ok('והחלונית נשארת עליו', !q('#preview').hidden && txt('#preview-title') === headOf(srcB));
+
+  // מעבר למסך אחר סוגר את החלונית: היא שייכת למקורות שבמסך.
+  var otherItem = qa('.moed-tree .tree-item[data-group]').filter(function (e) {
+    return !e.classList.contains('is-sel');
+  })[0];
+  if (otherItem) {
+    await click(otherItem);
+    ok('מעבר לקבוצה אחרת סוגר את התצוגה', q('#preview').hidden);
+    await click('#btn-back');
+  } else {
+    warn('אין בעץ פריט אחר — מעבר מסך לא נבדק');
+  }
+
+  // המתג: כבוי — לחיצה פותחת ישר, כמו לפני 0.17; והבחירה נשמרת.
+  fire(srcA, 'click', 1);
+  await until(function () { return !q('#preview').hidden; }, 'פתיחה לפני כיבוי');
+  await click('#btn-preview');
+  ok('כיבוי סוגר את החלונית', q('#preview').hidden);
+  eq('המתג אומר שהוא כבוי', q('#btn-preview').getAttribute('aria-pressed'), 'false');
+  eq('והשם הנגיש שלו קבוע', q('#btn-preview').getAttribute('aria-label'), 'תצוגה מקדימה');
+  n0 = opened.length;
+  fire(srcA, 'click', 1);
+  await settle();
+  eq('כבוי: לחיצה אחת פותחת בספר', opened.length, n0 + 1);
+  ok('ובלי חלונית', q('#preview').hidden);
+  // לחיצה כפולה אמיתית: click, click (detail 2), dblclick — פתיחה אחת ולא שתיים.
+  fire(srcA, 'click', 1); fire(srcA, 'click', 2); fire(srcA, 'dblclick', 2);
+  await settle();
+  eq('כבוי: לחיצה כפולה פותחת לשונית אחת', opened.length, n0 + 2);
+
+  await boot();
+  ok('הבחירה שורדת טעינה מחדש', S().settings.preview === false &&
+     q('#btn-preview').getAttribute('aria-pressed') === 'false');
+  spy();
+  await click('#btn-preview');
+  eq('והדלקה מחזירה אותה', S().settings.preview, true);
+
+  // חלון רחב: החלונית לצד התוכן, והכפתורים הצפים זזים ממנה.
+  frame.style.width = '1700px';
+  await settle();
+  await click('[data-tab="moadim"]');
+  await click('[data-tab="moadim"]');
+  await click('[data-act="goMoed"][data-moed="pesach"]');
+  var wideRow = await until(function () {
+    return qa('.source[data-act="open"][data-src]').filter(function (e) {
+      var s = S().sourceById(e.getAttribute('data-src'));
+      return s && s.kind === 'book' && S().bookAvailability[s.bookId] === true;
+    })[0];
+  }, 'מקור בחלון רחב', 10000);
+  await click(wideRow);
+  await until(function () { return !q('#preview').hidden; }, 'תצוגה בחלון רחב');
+  eq('בחלון רחב החלונית לצד התוכן', W().getComputedStyle(q('#preview')).position, 'static');
+  ok('ומשאירה למקורות של המועד רוחב קריא',
+     q('.moed-pane') && q('.moed-pane').clientWidth >= 600, q('.moed-pane') && q('.moed-pane').clientWidth);
+  var fab = q('.fab-stack');
+  if (fab) {
+    ok('והכפתורים הצפים אינם יושבים עליה',
+       fab.getBoundingClientRect().left >= q('#preview').getBoundingClientRect().right,
+       fab.getBoundingClientRect().left + ' מול ' + q('#preview').getBoundingClientRect().right);
+  }
+  ok('מ-1600 העץ נשאר גם כשהחלונית פתוחה', W().getComputedStyle(q('.moed-tree')).display !== 'none');
+
+  // חלון צר (760): העץ והמקורות כבר מתחלפים, והחלונית צפה מעל התוכן.
+  frame.style.width = '700px';
+  await settle();
+  eq('בחלון צר החלונית צפה מעל התוכן', W().getComputedStyle(q('#preview')).position, 'absolute');
+  await click('#page-title');
+  ok('ולחיצה מחוץ לה סוגרת', q('#preview').hidden);
+  frame.style.width = '';
+  await settle();
+
+  // מקור שאינו ספר — קישור אישי — נפתח ישר: אין לו טקסט להציג.
+  await toAddPersonal();
+  await click('[data-act="addPersonal"]');
+  await set('[data-f="kind"]', 'link');
+  await set('[data-f="url"]', 'https://example.com/preview-link');
+  q('[data-f="title"]').value = 'קישור בלי תצוגה';
+  await set(q('[data-link="0"][data-key="moed"]'), 'pesach');
+  await set(q('[data-link="0"][data-key="group"]'), S().moedById('pesach').groups[0].id);
+  await set(q('[data-link="0"][data-key="type"]'), S().types()[0].id);
+  await click('[data-fact="savePersonal"]');
+  await until(function () { return S().personal.length === 1; }, 'שמירת הקישור');
+  await click('#scope-all');
+  await typeSearch('קישור בלי תצוגה');
+  var linkRow = await until(function () {
+    return qa('.source[data-act="open"][data-src]').filter(function (e) {
+      var s = S().sourceById(e.getAttribute('data-src'));
+      return s && s.personal && s.kind === 'link';
+    })[0];
+  }, 'הקישור בתוצאות');
+  urls.length = 0;
+  await click(linkRow);
+  eq('קישור אישי נפתח ישר', urls[0], 'https://example.com/preview-link');
+  ok('ובלי חלונית', q('#preview').hidden);
+}
+
+/* ----------------------------------------------------------------- */
+section('דיווח על טעות: מקור, דיווח כללי, הצעה למאגר');
+await fresh();
+{
+  var stub = W().__stub;
+  var readerCalls = [];
+  var origCall = W().Otzaria.call;
+  W().Otzaria.call = function (method) {
+    if (/^reader\./.test(method)) readerCalls.push(method);
+    return origCall.apply(this, arguments);
+  };
+  await click('[data-act="goMoed"][data-moed="pesach"]');
+  var flags = qa('.source-report[data-act="report"]');
+  ok('ליד מקורות המאגר יש משולש דיווח', flags.length > 0, String(flags.length));
+  eq('לכל שורת מקור מהמאגר משולש משלו',
+     flags.length, qa('.source-item > .source[data-act="open"]').length);
+  ok('המשולש אינו בתוך כפתור השורה', !flags[0].closest('button.source'));
+  eq('הכיתוב בריחוף', flags[0].getAttribute('data-tip'), 'טעות, לא שייך לכאן');
+  eq('המשולש מוסתר עד ריחוף על המשבצת', W().getComputedStyle(flags[0]).opacity, '0');
+  ok('ולתוכן אישי אין משולש', W().eval(
+     "Render.source({id:'p1',kind:'book',bookId:'שבת',title:'שבת',personal:true},{})")
+     .indexOf('source-report') === -1);
+
+  var srcId = flags[0].getAttribute('data-src');
+  await click(flags[0]);
+  await settle();
+  ok('לחיצה על המשולש פותחת טופס דיווח', !q('#modal').hidden && !!q('#r-reason'));
+  eq('ואינה פותחת את הספר', readerCalls.length, 0);
+  ok('בלי כתובת שמורה באוצריא מוצע שדה מייל', !!q('#r-email'));
+
+  // ביטול בדיאלוג של אוצריא: לא נסגר, ומה שנכתב נשאר.
+  stub.answerReport('cancelled');
+  q('#r-details').value = 'שייך לעניין אחר';
+  await click('[data-fact="sendReport"]');
+  await settle();
+  ok('ביטול בדיאלוג של אוצריא משאיר את הטופס פתוח', !q('#modal').hidden);
+  eq('והפירוט נשמר', q('#r-details').value, 'שייך לעניין אחר');
+
+  stub.answerReport('sent');
+  q('#r-reason').value = 'topic';
+  q('#r-email').value = 'me@example.com';
+  await click('[data-fact="sendReport"]');
+  await settle();
+  var rep = stub.reports[stub.reports.length - 1];
+  eq('נשלחו שני דיווחים (המבוטל והנשלח)', stub.reports.length, 2);
+  ok('הדיווח נושא את מזהה המקור', rep.details.indexOf(srcId) !== -1, rep.details.slice(0, 200));
+  ok('את הסיבה ואת הפירוט', rep.details.indexOf('אינו עוסק בעניין הזה') !== -1 &&
+     rep.details.indexOf('שייך לעניין אחר') !== -1);
+  ok('ואת גרסת התוסף', rep.details.indexOf(W().eval('PLUGIN_VERSION')) !== -1);
+  eq('סוג הדיווח: טעות בתוכן', rep.reportType, 'content');
+  eq('והכתובת שהוקלדה', rep.reporterEmail, 'me@example.com');
+  ok('אחרי שליחה הטופס נסגר', q('#modal').hidden);
+
+  // כתובת שמורה באוצריא גוברת — אין טעם לבקש אחרת.
+  stub.setReporterEmail(true);
+  await click(qa('.source-report')[0]);
+  await settle();
+  ok('עם כתובת שמורה אין שדה מייל', !q('#r-email'));
+  await click('[data-fact="sendReport"]');
+  await settle();
+  ok('דיווח בלי פירוט על מקור נשלח', q('#modal').hidden);
+  ok('ובלי reporterEmail', !('reporterEmail' in stub.reports[stub.reports.length - 1]));
+  W().Otzaria.call = origCall;
+
+  // דיווח כללי מחלון "אודות".
+  await click('#btn-about');
+  await click('[data-fact="reportGeneral"]');
+  await settle();
+  ok('מ"אודות" נפתח דיווח כללי', !!q('#r-reason') && !q('#modal').hidden);
+  var before = stub.reports.length;
+  await click('[data-fact="sendReport"]');
+  await settle();
+  eq('דיווח כללי ריק אינו נשלח', stub.reports.length, before);
+  q('#r-details').value = 'החיפוש נתקע';
+  await click('[data-fact="sendReport"]');
+  await settle();
+  rep = stub.reports[stub.reports.length - 1];
+  eq('דיווח כללי נשלח', stub.reports.length, before + 1);
+  eq('כתקלה', rep.reportType, 'bug');
+  ok('בלי פרטי מקור', rep.details.indexOf('פרטי המקור') === -1);
+
+  // הצעת מקור נשלחת באותו ערוץ, ואינה נערמת באחסון.
+  await click('[data-act="suggest"]');
+  await settle();
+  q('#s-title').value = 'מקור לדוגמה';
+  var moedSel = q('#d-link-0-moed');
+  moedSel.value = 'pesach';
+  moedSel.dispatchEvent(new Event('change', { bubbles: true }));
+  await settle();
+  var gSel = q('#d-link-0-group'), tSel = q('#d-link-0-type');
+  gSel.value = gSel.options[1].value;
+  tSel.value = tSel.options[1].value;
+  before = stub.reports.length;
+  await click('[data-fact="saveSuggest"]');
+  await settle();
+  eq('הצעה למאגר נשלחת כדיווח', stub.reports.length, before + 1);
+  ok('עם שם המקור', stub.reports[stub.reports.length - 1].details.indexOf('מקור לדוגמה') !== -1);
+  eq('ואינה נשמרת אצל המשתמש', S().suggestions.length, 0);
+  ok('והטופס נסגר', q('#modal').hidden);
+}
+}
+
+/* ===================================================================== */
+run()
+  .catch(function (e) {
+    T.fail++;
+    emit('f', 'FAIL  חריגה: ' + (e && e.message ? e.message : e));
+  })
+  .then(function () {
+    T.lines.push('');
+    T.lines.push(T.pass + ' pass, ' + T.fail + ' fail');
+    document.getElementById('out').innerHTML = T.lines.join('\n');
+    document.title = 'done';
+  });
+</script>
+</body>
+</html>
