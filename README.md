@@ -357,16 +357,29 @@ powershell -File $HOME\.claude\skills\otzaria-plugin\scripts\otzlint.ps1 -Path .
 
 **החבילה לחנות נבנית רק מקוד שכבר נמצא כאן ב-GitHub,** מ-tag של הגרסה, ולא
 מתיקיית העבודה. כך מה שבחנות זהה למה שכאן, ולא נכנסים לחבילה קבצים שלא נשמרו
-או התיקייה `.git`. תיקיית האריזה קצרה בכוונה, כי `otzaria.exe` נכשל בנתיב עמוק:
+או התיקייה `.git`. תיקיית האריזה קצרה בכוונה, כי `otzaria.exe` נכשל בנתיב עמוק.
+כל שורה עוצרת אם משהו לא תקין: ב-PowerShell 5.1 כישלון של פקודה חיצונית לא עוצר את
+ההמשך מעצמו.
 
 ```powershell
-git fetch; git status -sb          # main חייב להיות זהה ל-origin/main
-git tag v0.17.11                   # על commit שכבר נדחף
-git archive -o C:\otz\pack-0.17.11.tar v0.17.11
-mkdir C:\otz\pack-0.17.11; tar -xf C:\otz\pack-0.17.11.tar -C C:\otz\pack-0.17.11
-otzaria pack-plugin C:\otz\pack-0.17.11 --output C:\otz\com.otzaria.moadei-yisrael-0.17.11.otzplugin --force
-git push origin v0.17.11
+$v = '0.17.11'                                       # הגרסה שב-manifest.json
+git fetch; if ($LASTEXITCODE) { throw 'fetch נכשל' }
+if (git status --porcelain) { throw 'יש שינויים לא שמורים' }
+if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { throw 'main שונה מ-origin/main: קודם לדחוף' }
+$t = git rev-parse -q --verify "refs/tags/v$v"
+if ($t -and ((git rev-parse "v$v^{commit}") -ne (git rev-parse HEAD))) { throw "v$v כבר קיים על קומיט אחר" }
+if (-not $t) { git tag "v$v"; if ($LASTEXITCODE) { throw 'tag נכשל' } }
+$dir = "C:\otz\pack-$v"
+if (Test-Path $dir) { throw "$dir כבר קיימת" }
+git archive -o "$dir.tar" "v$v"; if ($LASTEXITCODE) { throw 'archive נכשל' }
+New-Item -ItemType Directory $dir | Out-Null
+tar -xf "$dir.tar" -C $dir; if ($LASTEXITCODE) { throw 'החילוץ נכשל' }
+otzaria pack-plugin $dir --output "C:\otz\com.otzaria.moadei-yisrael-$v.otzplugin"
+git push origin "v$v"
 ```
+
+באריזה הראשונה בשיטה הזו כדאי לקרוא את שורות `מוסיף:` בפלט האורז ולוודא ש-`_dev/`,
+`.gitignore`, `.gitattributes` ו-`CONTRIBUTING.md` לא נכנסו.
 
 כל קבצי הפיתוח מוחרגים מהאריזה דרך `.otzignore` — בדפוס `_*`, כך שקובץ
 פיתוח חדש שמתחיל בקו תחתון מוחרג מעצמו. שווה לקרוא את שורות `מוסיף:` בפלט
