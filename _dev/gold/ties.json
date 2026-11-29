@@ -1,0 +1,317 @@
+{
+"1012126": {
+"m": "arba-tzomot",
+"t": "tz-tefila",
+"s": null,
+"main": 1,
+"conf": 3,
+"k": "din",
+"new": ""
+},
+"526526": {
+"m": "rosh-hashana",
+"t": "ayt-teshuva",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"47834": {
+"m": "yom-kippur",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"133387": {
+"m": "aseret-yemei-teshuva",
+"t": "ayt-seder",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "other",
+"new": ""
+},
+"1005779": {
+"m": null,
+"t": null,
+"s": null,
+"main": 0,
+"conf": 2,
+"k": "din",
+"new": ""
+},
+"891248": {
+"m": "chodesh-nisan",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"891257": {
+"m": "chodesh-nisan",
+"t": "chodesh-nisan-mahut",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"59796": {
+"m": "sukkot",
+"t": "suk-mitzva",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"1028778": {
+"m": "pesach",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "din",
+"new": "קניית עוף שיש חטים בזפקו בפסח"
+},
+"987232": {
+"m": "lag-baomer",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"1109624": {
+"m": "pesach",
+"t": "pes-matza-maror",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "lomdus",
+"new": ""
+},
+"1102162": {
+"m": "arba-parshiyot",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"890932": {
+"m": "chanuka",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"136229": {
+"m": "rosh-hashana",
+"t": "rh-slichot",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "other",
+"new": ""
+},
+"993436": {
+"m": "sfirat-haomer",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": "כוונות ספירת העומר על פי הקבלה"
+},
+"133432": {
+"m": "shavuot",
+"t": "sh-seder",
+"s": "sh-matan-tora",
+"main": 1,
+"conf": 2,
+"k": "other",
+"new": ""
+},
+"136878": {
+"m": null,
+"t": null,
+"s": null,
+"main": 0,
+"conf": 2,
+"k": "other",
+"new": ""
+},
+"840434": {
+"m": "arba-tzomot",
+"t": "tz-tefila",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "lomdus",
+"new": ""
+},
+"1101995": {
+"m": null,
+"t": null,
+"s": null,
+"main": 0,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"644314": {
+"m": "yom-tov",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "din",
+"new": "עירוב תבשילין"
+},
+"712487": {
+"m": "yom-tov",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "din",
+"new": "תפילות יום טוב והלל"
+},
+"30640": {
+"m": "pesach",
+"t": "pes-tefila",
+"s": null,
+"main": 1,
+"conf": 3,
+"k": "din",
+"new": ""
+},
+"1108936": {
+"m": "sukkot",
+"t": "suk-tachat-mita",
+"s": "suk-gova",
+"main": 1,
+"conf": 2,
+"k": "lomdus",
+"new": ""
+},
+"803507": {
+"m": "sukkot",
+"t": "arb-gazul",
+"s": null,
+"main": 0,
+"conf": 2,
+"k": "din",
+"new": ""
+},
+"794012": {
+"m": "tisha-bav",
+"t": "tb-erev",
+"s": "bm-av",
+"main": 1,
+"conf": 2,
+"k": "din",
+"new": ""
+},
+"877203": {
+"m": "tisha-bav",
+"t": "tb-erev",
+"s": "tb-tefila",
+"main": 1,
+"conf": 2,
+"k": "din",
+"new": ""
+},
+"893322": {
+"m": "tu-bav",
+"t": "tu-bav-mahut",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"892967": {
+"m": "bein-hametzarim",
+"t": null,
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"1025751": {
+"m": "tu-bav",
+"t": "tu-bav-mahut",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "lomdus",
+"new": ""
+},
+"1237068": {
+"m": "tu-bav",
+"t": "tuav-inyan",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "drush",
+"new": ""
+},
+"1257669": {
+"m": "tu-bishvat",
+"t": "tubi-ilanot",
+"s": null,
+"main": 1,
+"conf": 2,
+"k": "lomdus",
+"new": ""
+},
+"1019342": {
+"m": null,
+"t": null,
+"s": null,
+"main": 0,
+"conf": 2,
+"k": "mention",
+"new": ""
+},
+"1010522": {
+"m": null,
+"t": null,
+"s": null,
+"main": 0,
+"conf": 2,
+"k": "mention",
+"new": ""
+},
+"877212": {
+"m": "yom-kippur",
+"t": "yk-erev-achila",
+"s": "yk-piyus",
+"main": 1,
+"conf": 2,
+"k": "din",
+"new": ""
+},
+"811325": {
+"m": null,
+"t": null,
+"s": null,
+"main": 0,
+"conf": 3,
+"k": "mention",
+"new": ""
+}
+}

@@ -1,0 +1,51 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "moadei-yisrael",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "_dev/serve.ps1",
+        "-Root",
+        ".\\moadei-yisrael",
+        "-Port",
+        "8123"
+      ],
+      "port": 8123,
+      "autoPort": true
+    },
+    {
+      "name": "gold-review",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "_dev/serve.ps1",
+        "-Root",
+        "_dev/gold",
+        "-Port",
+        "8125"
+      ],
+      "port": 8125
+    },
+    {
+      "name": "gold-review5",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "_dev/serve.ps1",
+        "-Root",
+        "_dev/gold/review5",
+        "-Port",
+        "8126"
+      ],
+      "port": 8126
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+מדידה מול סט הזהב: 163 פריטים (7965786112-1789101356)
+
+== כל המקורות החופשיים (topics-out.json)
+   precision 0.750   recall 0.400   f1 0.522   topic accuracy 0.690   leakage 4
+   items 163   positives 56   correct-moed 42   gold-moed 105   found 42   topic cases 29/42
+   recall[in:graph   ]  29/ 29
+   recall[llm        ]  13/ 63
+   recall[none       ]   0/ 12
+   recall[out:passing]   0/  1
+
+== המוצג בפועל (אחרי pick)
+   precision 0.800   recall 0.305   f1 0.442   topic accuracy 0.812   leakage 2
+   items 163   positives 40   correct-moed 32   gold-moed 105   found 32   topic cases 26/32
+   recall[in:graph   ]  25/ 29
+   recall[llm        ]   7/ 63
+   recall[none       ]   0/ 12
+   recall[out:passing]   0/  1
+

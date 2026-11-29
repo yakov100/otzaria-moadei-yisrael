@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ביקורת סט הזהב</title>
+<!--
+  דף ביקורת מקומי למחלוקות בין שני השופטים (gold/merge.py → review.json).
+  הגשה:  powershell -File _dev/serve.ps1 -Root _dev/gold -Port 8125   →  http://localhost:8125/review.html
+  כל הכרעה נשמרת מיד דרך PUT /__save/gold-review.json (serve.ps1 כותב ל-_out/), ואחר כך:
+  python _dev/gold/apply.py
+-->
+<style>
+  :root { --bg:#faf8f3; --card:#fff; --line:#e3ddd0; --ink:#222; --muted:#777; --a:#2b6cb0; --b:#b7791f; --ok:#2f855a; --no:#c53030; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "Segoe UI", Arial, sans-serif; }
+  header { position:sticky; top:0; background:var(--bg); border-bottom:1px solid var(--line); padding:10px 16px; display:flex; gap:16px; align-items:center; z-index:2; }
+  header b { font-size:17px; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  .item { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .item.done { opacity:.55; }
+  .meta { color:var(--muted); font-size:13px; }
+  .head { font-weight:600; margin:2px 0 6px; }
+  .text { white-space:pre-wrap; background:#fcfbf8; border:1px solid var(--line); border-radius:6px; padding:10px; max-height:260px; overflow:auto; font-size:14px; }
+  .verdicts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0; }
+  .v { border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+  .v.a { border-color:var(--a); } .v.b { border-color:var(--b); }
+  .v .who { font-weight:700; } .v.a .who { color:var(--a);} .v.b .who { color:var(--b); }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; font:inherit; }
+  button.a { border-color:var(--a); color:var(--a);} button.b { border-color:var(--b); color:var(--b);} button.no { border-color:var(--no); color:var(--no);} button.chosen { background:var(--ok); color:#fff; border-color:var(--ok); }
+  select { font:inherit; padding:5px; max-width:360px; }
+  .status { margin-inline-start:auto; color:var(--muted); font-size:13px; }
+  .counts { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <b>ביקורת סט הזהב</b>
+  <span id="progress" class="counts"></span>
+  <label><input type="checkbox" id="hideDone" checked> להסתיר מוכרעים</label>
+  <span id="status" class="status"></span>
+</header>
+<main id="list"></main>
+<script>
+(function () {
+  'use strict';
+  var KINDS = ['din', 'lomdus', 'drush', 'mention', 'seder', 'other'];
+  var KIND_HE = { din: 'דין', lomdus: 'למדנות', drush: 'דרוש', mention: 'אזכור אגב', seder: 'על הסדר', other: 'לא דיון' };
+  var items = [], decisions = {}, status = document.getElementById('status');
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function topicName(it, id) { var t = (it.topics || []).filter(function (x) { return x.id === id; })[0]; return t ? t.name + ' (' + id + ')' : (id || '—'); }
+  function describe(it, v) {
+    if (!v) return '<i>אין פסק</i>';
+    if (!v.m) return 'לא על מועד · ' + esc(KIND_HE[v.k] || v.k);
+    return 'מועד: <b>' + esc(v.m) + '</b> · עניין: <b>' + esc(topicName(it, v.t)) + '</b>' +
+      (v.s ? ' · משני: ' + esc(topicName(it, v.s)) : '') + ' · ' + esc(KIND_HE[v.k] || v.k) +
+      ' · ' + (v.main ? 'נושא ראשי' : 'נקודה אגבית') + ' · ביטחון ' + esc(v.conf) + (v.new ? ' · חדש: ' + esc(v.new) : '');
+  }
+  function save() {
+    status.textContent = 'שומר…';
+    try { localStorage.setItem('gold-review', JSON.stringify(decisions)); } catch (e) { /* פרטי */ }
+    fetch('/__save/gold-review.json', { method: 'PUT', body: JSON.stringify(decisions, null, 0) })
+      .then(function (r) { status.textContent = r.ok ? 'נשמר (' + Object.keys(decisions).length + ')' : 'שגיאת שמירה ' + r.status; })
+      .catch(function () { status.textContent = 'השרת לא זמין — נשמר רק בדפדפן'; });
+  }
+  function decide(it, v) { decisions[String(it.toc)] = v; save(); render(); }
+  function custom(it, card) {
+    var moeds = [it.moed].concat((it.topics || []).map(function (t) { return t.moed; })).filter(function (m, i, a) { return m && a.indexOf(m) === i; });
+    var html = '<div class="actions"><select class="cm"><option value="">לא על מועד</option>' +
+      moeds.map(function (m) { return '<option value="' + esc(m) + '"' + (m === it.moed ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') +
+      '</select><select class="ct"><option value="">בלי עניין (שונות)</option>' +
+      (it.topics || []).map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + ' [' + esc(t.group) + ']</option>'; }).join('') +
+      '</select><select class="ck">' + KINDS.map(function (k) { return '<option value="' + k + '">' + esc(KIND_HE[k]) + '</option>'; }).join('') +
+      '</select><label><input type="checkbox" class="cmain" checked> נושא ראשי</label><button class="ok">אישור</button></div>';
+    var box = document.createElement('div'); box.innerHTML = html; card.appendChild(box);
+    box.querySelector('.ok').onclick = function () {
+      var m = box.querySelector('.cm').value || null, t = box.querySelector('.ct').value || null;
+      decide(it, { m: m, t: m ? t : null, s: null, main: box.querySelector('.cmain').checked ? 1 : 0, conf: 3,
+                   k: m ? box.querySelector('.ck').value : 'mention', new: '' });
+    };
+  }
+  function render() {
+    var list = document.getElementById('list'), hide = document.getElementById('hideDone').checked;
+    var done = Object.keys(decisions).length;
+    document.getElementById('progress').textContent = done + ' מתוך ' + items.length + ' הוכרעו';
+    list.innerHTML = '';
+    items.forEach(function (it) {
+      var d = decisions[String(it.toc)];
+      if (hide && d) return;
+      var card = document.createElement('div'); card.className = 'item' + (d ? ' done' : '');
+      card.innerHTML =
+        '<div class="meta">' + esc(it.book) + ' · ' + esc(it.cat) + ' · ' + esc((it.path || []).join(' / ')) + ' · toc ' + esc(it.toc) + ' · מועד האצווה: ' + esc(it.moed || '—') +
+        ' · אזכורים: ' + esc(Object.keys(it.counts || {}).map(function (k) { return k + ' ' + it.counts[k]; }).join(', ')) + '</div>' +
+        '<div class="head">' + esc(it.head) + '</div>' +
+        '<div class="text">' + esc(it.text) + '</div>' +
+        '<div class="verdicts"><div class="v a"><span class="who">שופט א</span><br>' + describe(it, it.a) + '</div>' +
+        '<div class="v b"><span class="who">שופט ב</span><br>' + describe(it, it.b) + '</div></div>' +
+        '<div class="actions"><button class="a">כמו א</button><button class="b">כמו ב</button>' +
+        '<button class="no">לא על מועד</button><button class="other">אחר…</button>' +
+        (d ? '<span class="counts">הוכרע: ' + describe(it, d) + '</span>' : '') + '</div>';
+      card.querySelector('button.a').onclick = function () { if (it.a) decide(it, it.a); };
+      card.querySelector('button.b').onclick = function () { if (it.b) decide(it, it.b); };
+      card.querySelector('button.no').onclick = function () { decide(it, { m: null, t: null, s: null, main: 0, conf: 3, k: 'mention', new: '' }); };
+      card.querySelector('button.other').onclick = function () { custom(it, card); };
+      list.appendChild(card);
+    });
+  }
+  document.getElementById('hideDone').onchange = render;
+  fetch('review.json').then(function (r) { return r.json(); }).then(function (data) {
+    items = data;
+    return fetch('_out/gold-review.json').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; });
+  }).then(function (saved) {
+    decisions = saved || {};
+    try { var local = JSON.parse(localStorage.getItem('gold-review') || '{}'); Object.keys(local).forEach(function (k) { if (!decisions[k]) decisions[k] = local[k]; }); } catch (e) { /* פרטי */ }
+    render();
+  }).catch(function (e) { status.textContent = 'לא נטען review.json: ' + e; });
+})();
+</script>
+</body>
+</html>

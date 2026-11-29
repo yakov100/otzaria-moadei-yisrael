@@ -1,0 +1,2967 @@
+{
+ "domain": "moadim",
+ "policy": {
+  "comment": "מה מוצג תחת עניין: מקור הדין, ספרים חופשיים (שות, למדנות, דרוש), ומפרשים רק על נקודה חמה בגמרא. systematic: ספרי פסק שיושבים על סדר השולחן ערוך — אינם דיון, ויוצאים (התאמה לתחילת השם). basic: פירושים בסיסיים שעל הדף — אינם נכנסים גם כמפרשים על נקודה חמה.",
+  "systematic": [
+   "ערוך השולחן",
+   "שולחן ערוך הרב",
+   "חיי אדם",
+   "קיצור שולחן ערוך",
+   "בן איש חי",
+   "משנה תורה",
+   "טור",
+   "שולחן ערוך",
+   "לבוש",
+   "משנה ברורה",
+   "כף החיים",
+   "ילקוט יוסף",
+   "קיצור שע",
+   "פסקי תשובות",
+   "רי\"ף",
+   "פסקי הרא\"ש",
+   "קיצור פסקי הרא\"ש",
+   "הלכות גדולות",
+   "ספר מצוות",
+   "ספר המצוות",
+   "ספר החינוך",
+   "ספר יראים",
+   "קיצור שלחן ערוך",
+   "שלחן ערוך"
+  ],
+  "open_categories": [
+   "סדר התפילה"
+  ],
+  "except": [
+   "טורי אבן"
+  ],
+  "basic": [
+   "לבושי שרד",
+   "רש\"י",
+   "תוספות",
+   "רי\"ף",
+   "פסקי הרא\"ש",
+   "קיצור פסקי הרא\"ש",
+   "רבינו חננאל",
+   "חברותא",
+   "הערות על חברותא",
+   "ביאור שטיינזלץ",
+   "שטיינזלץ",
+   "ביאור גמרא נוחה",
+   "עין משפט",
+   "מסורת הש\"ס",
+   "תורה אור",
+   "רשימות שיעורים",
+   "איזהו מקומן",
+   "ברטנורא",
+   "עיקר תוספות יום טוב",
+   "מלאכת שלמה",
+   "מגן אברהם",
+   "טורי זהב",
+   "באר היטב אורח",
+   "ביאור הלכה",
+   "שערי תשובה על",
+   "פרי מגדים על אורח",
+   "מחצית השקל",
+   "מגיד משנה",
+   "כסף משנה",
+   "לחם משנה",
+   "משנה למלך",
+   "בית יוסף"
+  ]
+ },
+ "topics": [
+  {
+   "id": "suk-mitzva",
+   "name": "מצוות סוכה וטעמה",
+   "moed": "sukkot",
+   "group": "sukka",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרכה",
+     "to": "סימן תרכה"
+    }
+   ]
+  },
+  {
+   "id": "suk-tachat-ilan",
+   "name": "סוכה תחת אילן, בית או גג",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרכו",
+     "to": "סימן תרכו"
+    }
+   ]
+  },
+  {
+   "id": "suk-tachat-mita",
+   "name": "הישן תחת מיטה או כילה בסוכה",
+   "moed": "sukkot",
+   "group": "sukka",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרכז",
+     "to": "סימן תרכז"
+    }
+   ]
+  },
+  {
+   "id": "suk-al-gabei",
+   "name": "סוכה על גבי סוכה, בעגלה ובספינה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרכח",
+     "to": "סימן תרכח"
+    }
+   ]
+  },
+  {
+   "id": "suk-schach",
+   "name": "ממה מסככים: הסכך הכשר",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרכט",
+     "to": "סימן תרכט"
+    }
+   ]
+  },
+  {
+   "id": "suk-dfanot",
+   "name": "דפנות הסוכה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרל",
+     "to": "סימן תרל"
+    }
+   ]
+  },
+  {
+   "id": "suk-tzila",
+   "name": "צילתה מרובה מחמתה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלא",
+     "to": "סימן תרלא"
+    }
+   ]
+  },
+  {
+   "id": "suk-schach-pasul",
+   "name": "סכך פסול ואוויר בסוכה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלב",
+     "to": "סימן תרלב"
+    }
+   ]
+  },
+  {
+   "id": "suk-gova",
+   "name": "גובה הסוכה: למעלה מעשרים אמה ולמטה מעשרה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלג",
+     "to": "סימן תרלג"
+    }
+   ]
+  },
+  {
+   "id": "suk-shiur",
+   "name": "שיעור הסוכה: שבעה על שבעה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלד",
+     "to": "סימן תרלד"
+    }
+   ]
+  },
+  {
+   "id": "suk-ganbach",
+   "name": "סוכת גנב\"ך ורקב\"ש, תעשה ולא מן העשוי",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלה",
+     "to": "סימן תרלה"
+    }
+   ]
+  },
+  {
+   "id": "suk-yeshana",
+   "name": "סוכה ישנה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלו",
+     "to": "סימן תרלו"
+    }
+   ]
+  },
+  {
+   "id": "suk-gezula",
+   "name": "סוכה שאולה וגזולה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלז",
+     "to": "סימן תרלז"
+    }
+   ]
+  },
+  {
+   "id": "suk-noy",
+   "name": "עצי סוכה ונוייה אסורים בהנאה",
+   "moed": "sukkot",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלח",
+     "to": "סימן תרלח"
+    }
+   ]
+  },
+  {
+   "id": "suk-yeshiva",
+   "name": "ישיבת סוכה: אכילה, שינה וברכה; ירדו גשמים",
+   "moed": "sukkot",
+   "group": "sukka",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרלט",
+     "to": "סימן תרלט"
+    }
+   ]
+  },
+  {
+   "id": "suk-pturim",
+   "name": "הפטורים מן הסוכה: חולה, מצטער, הולכי דרכים",
+   "moed": "sukkot",
+   "group": "sukka",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרמ",
+     "to": "סימן תרמ"
+    }
+   ]
+  },
+  {
+   "id": "suk-shehecheyanu",
+   "name": "שהחיינו על הסוכה וסדר ליל ראשון",
+   "moed": "sukkot",
+   "group": "sukka",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרמא",
+     "to": "סימן תרמד"
+    }
+   ]
+  },
+  {
+   "id": "arb-lulav",
+   "name": "הלולב ופסוליו",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרמה",
+     "to": "סימן תרמה"
+    }
+   ]
+  },
+  {
+   "id": "arb-hadas",
+   "name": "ההדס ופסוליו",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרמו",
+     "to": "סימן תרמו"
+    }
+   ]
+  },
+  {
+   "id": "arb-arava",
+   "name": "הערבה ופסוליה",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרמז",
+     "to": "סימן תרמז"
+    }
+   ]
+  },
+  {
+   "id": "arb-etrog",
+   "name": "האתרוג ופסוליו",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרמח",
+     "to": "סימן תרמח"
+    }
+   ]
+  },
+  {
+   "id": "arb-gazul",
+   "name": "גזול, שאול ושאר פסולים בארבעת המינים",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרמט",
+     "to": "סימן תרמט"
+    }
+   ]
+  },
+  {
+   "id": "arb-shiur",
+   "name": "שיעור הדס, ערבה ולולב",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרנ",
+     "to": "סימן תרנ"
+    }
+   ]
+  },
+  {
+   "id": "arb-netila",
+   "name": "נטילת לולב, ברכתו, האגד והנענועים",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרנא",
+     "to": "סימן תרנא"
+    }
+   ]
+  },
+  {
+   "id": "arb-zman",
+   "name": "זמן נטילת לולב",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרנב",
+     "to": "סימן תרנב"
+    }
+   ]
+  },
+  {
+   "id": "arb-muktze",
+   "name": "הדס של מצווה בהרחה; לולב במים ובטלטול ביום טוב",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרנג",
+     "to": "סימן תרנה"
+    }
+   ]
+  },
+  {
+   "id": "arb-hidur",
+   "name": "הידור מצווה ועד כמה מוציאים עליה",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרנו",
+     "to": "סימן תרנו"
+    }
+   ]
+  },
+  {
+   "id": "arb-katan",
+   "name": "קטן היודע לנענע",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרנז",
+     "to": "סימן תרנז"
+    }
+   ]
+  },
+  {
+   "id": "arb-lachem",
+   "name": "\"לכם\" משלכם: מתנה על מנת להחזיר, לולב ביום ראשון",
+   "moed": "sukkot",
+   "group": "arbaat",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרנח",
+     "to": "סימן תרנח"
+    }
+   ]
+  },
+  {
+   "id": "suk-kria",
+   "name": "קריאת התורה והתפילות בחג ובחול המועד",
+   "moed": "sukkot",
+   "group": "simcha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרנט",
+     "to": "סימן תרנט"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרסא",
+     "to": "סימן תרסג"
+    }
+   ]
+  },
+  {
+   "id": "sukkot-mahut",
+   "name": "סוכות: מהותו ומעלתו",
+   "moed": "sukkot",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "hr-hoshanot",
+   "name": "הקפות והושענות",
+   "moed": "hoshana-raba",
+   "group": "hoshanot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרס",
+     "to": "סימן תרס"
+    }
+   ]
+  },
+  {
+   "id": "hr-yom",
+   "name": "הושענא רבה וחביטת הערבה",
+   "moed": "hoshana-raba",
+   "group": "minhagim",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרסד",
+     "to": "סימן תרסד"
+    }
+   ]
+  },
+  {
+   "id": "hoshana-raba-mahut",
+   "name": "הושענא רבה: מהותו ומעלתו",
+   "moed": "hoshana-raba",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "sa-etrog-shvii",
+   "name": "אתרוג וסוכה אחר החג; ישיבה בסוכה בשמיני",
+   "moed": "shmini-atzeret",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרסה",
+     "to": "סימן תרסז"
+    }
+   ]
+  },
+  {
+   "id": "sa-seder",
+   "name": "סדר שמיני עצרת ושמחת תורה",
+   "moed": "shmini-atzeret",
+   "group": "hakafot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרסח",
+     "to": "סימן תרסט"
+    }
+   ]
+  },
+  {
+   "id": "rc-melacha",
+   "name": "מלאכה, תענית והספד בראש חודש",
+   "moed": "rosh-chodesh",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תיז",
+     "to": "סימן תיח"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תכ",
+     "to": "סימן תכ"
+    }
+   ]
+  },
+  {
+   "id": "rc-seuda",
+   "name": "סעודת ראש חודש",
+   "moed": "rosh-chodesh",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תיט",
+     "to": "סימן תיט"
+    }
+   ]
+  },
+  {
+   "id": "rc-tefila",
+   "name": "יעלה ויבוא והלל בראש חודש",
+   "moed": "rosh-chodesh",
+   "group": "tefilot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תכא",
+     "to": "סימן תכב"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תכד",
+     "to": "סימן תכד"
+    }
+   ]
+  },
+  {
+   "id": "rc-kria",
+   "name": "קריאת התורה ומוסף; ראש חודש שחל בשבת",
+   "moed": "rosh-chodesh",
+   "group": "tefilot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תכג",
+     "to": "סימן תכג"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תכה",
+     "to": "סימן תכה"
+    }
+   ]
+  },
+  {
+   "id": "rc-levana",
+   "name": "ברכת הלבנה",
+   "moed": "rosh-chodesh",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תכו",
+     "to": "סימן תכו"
+    }
+   ]
+  },
+  {
+   "id": "rc-kviut",
+   "name": "קביעות החודשים והמועדים",
+   "moed": "rosh-chodesh",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תכז",
+     "to": "סימן תכח"
+    }
+   ]
+  },
+  {
+   "id": "rosh-chodesh-mahut",
+   "name": "ראש חודש: מהותו ומעלתו",
+   "moed": "rosh-chodesh",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "nis-shoalin",
+   "name": "שואלין ודורשין שלושים יום; קמחא דפסחא",
+   "moed": "chodesh-nisan",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תכט",
+     "to": "סימן תכט"
+    }
+   ]
+  },
+  {
+   "id": "nis-hagadol",
+   "name": "שבת הגדול",
+   "moed": "chodesh-nisan",
+   "group": "nisan",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תל",
+     "to": "סימן תל"
+    }
+   ]
+  },
+  {
+   "id": "nis-bedika-zman",
+   "name": "זמן בדיקת חמץ וברכתה",
+   "moed": "chodesh-nisan",
+   "group": "bedika",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תלא",
+     "to": "סימן תלב"
+    },
+    {
+     "book": "פסחים",
+     "from": "דף ז.",
+     "ref": "טז"
+    }
+   ]
+  },
+  {
+   "id": "nis-bedika-makom",
+   "name": "המקומות שצריכים בדיקה",
+   "moed": "chodesh-nisan",
+   "group": "bedika",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תלג",
+     "to": "סימן תלג"
+    }
+   ]
+  },
+  {
+   "id": "nis-bitul",
+   "name": "ביטול חמץ, ומה עושים אחר הבדיקה",
+   "moed": "chodesh-nisan",
+   "group": "bedika",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תלד",
+     "to": "סימן תלה"
+    }
+   ]
+  },
+  {
+   "id": "nis-mefaresh",
+   "name": "המפרש בים, המשכיר בית, עכבר וספקות בבדיקה",
+   "moed": "chodesh-nisan",
+   "group": "bedika",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תלו",
+     "to": "סימן תלט"
+    }
+   ]
+  },
+  {
+   "id": "nis-nochri",
+   "name": "חמץ של נכרי, פיקדון ומשכון",
+   "moed": "chodesh-nisan",
+   "group": "mechira",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תמ",
+     "to": "סימן תמא"
+    }
+   ]
+  },
+  {
+   "id": "nis-taarovet",
+   "name": "תערובת חמץ",
+   "moed": "chodesh-nisan",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תמב",
+     "to": "סימן תמב"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תמז",
+     "to": "סימן תמז"
+    }
+   ]
+  },
+  {
+   "id": "nis-biur",
+   "name": "ביעור חמץ: זמנו ואופן הביעור",
+   "moed": "chodesh-nisan",
+   "group": "bedika",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תמג",
+     "to": "סימן תמג"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תמה",
+     "to": "סימן תמו"
+    }
+   ]
+  },
+  {
+   "id": "nis-mechira",
+   "name": "מכירת חמץ; חמץ שעבר עליו הפסח",
+   "moed": "chodesh-nisan",
+   "group": "mechira",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תמח",
+     "to": "סימן תנ"
+    }
+   ]
+  },
+  {
+   "id": "nis-hagala",
+   "name": "הגעלת כלים והכשרתם",
+   "moed": "chodesh-nisan",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תנא",
+     "to": "סימן תנב"
+    }
+   ]
+  },
+  {
+   "id": "chodesh-nisan-mahut",
+   "name": "חודש ניסן: מהותו ומעלתו",
+   "moed": "chodesh-nisan",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "ep-shabbat",
+   "name": "ערב פסח שחל בשבת",
+   "moed": "erev-pesach",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תמד",
+     "to": "סימן תמד"
+    }
+   ]
+  },
+  {
+   "id": "ep-melacha",
+   "name": "מלאכה בערב פסח",
+   "moed": "erev-pesach",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תסח",
+     "to": "סימן תסח"
+    }
+   ]
+  },
+  {
+   "id": "ep-bechorot",
+   "name": "תענית בכורות",
+   "moed": "erev-pesach",
+   "group": "bechorot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תע",
+     "to": "סימן תע"
+    }
+   ]
+  },
+  {
+   "id": "ep-achila",
+   "name": "אכילת מצה וסעודה בערב פסח",
+   "moed": "erev-pesach",
+   "group": "hachanot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תסט",
+     "to": "סימן תסט"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תעא",
+     "to": "סימן תעא"
+    }
+   ]
+  },
+  {
+   "id": "erev-pesach-mahut",
+   "name": "ערב פסח: מהותו ומעלתו",
+   "moed": "erev-pesach",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "pes-chitim",
+   "name": "חיטים למצה, שמירה וקטניות",
+   "moed": "pesach",
+   "group": "matza",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תנג",
+     "to": "סימן תנג"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תסז",
+     "to": "סימן תסז"
+    }
+   ]
+  },
+  {
+   "id": "pes-matza-kshera",
+   "name": "במה יוצאים ידי מצה",
+   "moed": "pesach",
+   "group": "matza",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תנד",
+     "to": "סימן תנד"
+    }
+   ]
+  },
+  {
+   "id": "pes-lisha",
+   "name": "לישת המצה ואפייתה; מים שלנו",
+   "moed": "pesach",
+   "group": "matza",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תנה",
+     "to": "סימן תסא"
+    }
+   ]
+  },
+  {
+   "id": "pes-mei-perot",
+   "name": "מי פירות, חליטה ושאר חשש חימוץ",
+   "moed": "pesach",
+   "group": "matza",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תסב",
+     "to": "סימן תסו"
+    }
+   ]
+  },
+  {
+   "id": "pes-hesiba",
+   "name": "הסיבה",
+   "moed": "pesach",
+   "group": "leil-haseder",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תעב",
+     "to": "סימן תעב"
+    }
+   ]
+  },
+  {
+   "id": "pes-kosot",
+   "name": "ארבע כוסות",
+   "moed": "pesach",
+   "group": "kosot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תעד",
+     "to": "סימן תעד"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תעט",
+     "to": "סימן תפא"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תפג",
+     "to": "סימן תפג"
+    }
+   ]
+  },
+  {
+   "id": "pes-seder",
+   "name": "סדר הקערה, כרפס ומגיד",
+   "moed": "pesach",
+   "group": "leil-haseder",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תעג",
+     "to": "סימן תעג"
+    }
+   ]
+  },
+  {
+   "id": "pes-hagada",
+   "name": "סיפור יציאת מצרים וההגדה",
+   "moed": "pesach",
+   "group": "hagada",
+   "anchors": [
+    {
+     "book": "פסחים",
+     "from": "דף קטו:",
+     "to": "דף קיח."
+    }
+   ]
+  },
+  {
+   "id": "pes-matza-maror",
+   "name": "מוציא מצה, מרור וכורך; שיעור כזית",
+   "moed": "pesach",
+   "group": "matza",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תעה",
+     "to": "סימן תעה"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תפה",
+     "to": "סימן תפו"
+    }
+   ]
+  },
+  {
+   "id": "pes-afikoman",
+   "name": "צלי בליל פסח ואפיקומן",
+   "moed": "pesach",
+   "group": "leil-haseder",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תעו",
+     "to": "סימן תעח"
+    }
+   ]
+  },
+  {
+   "id": "pes-ein-lo",
+   "name": "מי שאין לו מצה שמורה או יין",
+   "moed": "pesach",
+   "group": "leil-haseder",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תפב",
+     "to": "סימן תפב"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תפד",
+     "to": "סימן תפד"
+    }
+   ]
+  },
+  {
+   "id": "pes-tefila",
+   "name": "תפילות הפסח והלל",
+   "moed": "pesach",
+   "group": "chol",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תפז",
+     "to": "סימן תפח"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תצ",
+     "to": "סימן תצא"
+    }
+   ]
+  },
+  {
+   "id": "sp-shira",
+   "name": "שביעי של פסח וקריעת ים סוף",
+   "anchor_note": "הסוגיה בסוטה על שירת הים; הקשר לשביעי של פסח הוא בתוכן, לא בשם",
+   "moed": "shviei-pesach",
+   "group": "kriyat",
+   "anchors": [
+    {
+     "book": "סוטה",
+     "from": "דף לו:",
+     "to": "דף לז."
+    }
+   ]
+  },
+  {
+   "id": "shviei-pesach-mahut",
+   "name": "שביעי של פסח: מהותו ומעלתו",
+   "moed": "shviei-pesach",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "ps-din",
+   "name": "פסח שני",
+   "moed": "pesach-sheni",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "פסחים",
+     "from": "דף צב:",
+     "to": "דף צו:"
+    }
+   ]
+  },
+  {
+   "id": "sf-mitzva",
+   "name": "ספירת העומר: המצווה, הברכה והזמן",
+   "moed": "sfirat-haomer",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תפט",
+     "to": "סימן תפט"
+    }
+   ]
+  },
+  {
+   "id": "sf-avelut",
+   "name": "מנהגי אבלות בימי הספירה; ל\"ג בעומר",
+   "moed": "sfirat-haomer",
+   "group": "aveilut",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תצג",
+     "to": "סימן תצג"
+    }
+   ]
+  },
+  {
+   "id": "sfirat-haomer-mahut",
+   "name": "ספירת העומר: מהותה ומעלתה",
+   "moed": "sfirat-haomer",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "sh-seder",
+   "name": "סדר חג השבועות ומנהגיו",
+   "moed": "shavuot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תצד",
+     "to": "סימן תצד"
+    }
+   ]
+  },
+  {
+   "id": "sh-matan-tora",
+   "name": "מתן תורה",
+   "moed": "shavuot",
+   "group": "matan-tora",
+   "anchors": [
+    {
+     "book": "שבת",
+     "from": "דף פו:",
+     "to": "דף פט:"
+    }
+   ]
+  },
+  {
+   "id": "chm-issur",
+   "name": "איסור מלאכה בחול המועד וגדרו",
+   "moed": "chol-hamoed",
+   "group": "melacha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקל",
+     "to": "סימן תקל"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקלג",
+     "to": "סימן תקלג"
+    }
+   ]
+  },
+  {
+   "id": "chm-giluach",
+   "name": "גילוח, ציפורניים וכיבוס במועד",
+   "moed": "chol-hamoed",
+   "group": "melacha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקלא",
+     "to": "סימן תקלב"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקלד",
+     "to": "סימן תקלד"
+    }
+   ]
+  },
+  {
+   "id": "chm-davar-haaved",
+   "name": "דבר האבד וסחורה במועד",
+   "moed": "chol-hamoed",
+   "group": "melacha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקלז",
+     "to": "סימן תקלט"
+    }
+   ]
+  },
+  {
+   "id": "chm-binyan",
+   "name": "בנייה, תיקון כלים ומלאכת אומן",
+   "moed": "chol-hamoed",
+   "group": "melacha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקמ",
+     "to": "סימן תקמא"
+    }
+   ]
+  },
+  {
+   "id": "chm-poel",
+   "name": "שכר פעולה, מלאכה על ידי נכרי וצורכי רבים",
+   "moed": "chol-hamoed",
+   "group": "melacha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקמב",
+     "to": "סימן תקמד"
+    }
+   ]
+  },
+  {
+   "id": "chm-ktiva",
+   "name": "כתיבה במועד",
+   "moed": "chol-hamoed",
+   "group": "melacha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקמה",
+     "to": "סימן תקמה"
+    }
+   ]
+  },
+  {
+   "id": "chm-nisuin",
+   "name": "אירוסין ונישואין במועד",
+   "moed": "chol-hamoed",
+   "group": "simcha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקמו",
+     "to": "סימן תקמו"
+    }
+   ]
+  },
+  {
+   "id": "chm-avelut",
+   "name": "הספד ואבלות במועד",
+   "moed": "chol-hamoed",
+   "group": "simcha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקמז",
+     "to": "סימן תקמח"
+    }
+   ]
+  },
+  {
+   "id": "chm-simcha",
+   "name": "שמחת יום טוב",
+   "moed": "chol-hamoed",
+   "group": "simcha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקכט",
+     "to": "סימן תקכט"
+    }
+   ]
+  },
+  {
+   "id": "chm-eruv",
+   "name": "עירוב תבשילין",
+   "moed": "chol-hamoed",
+   "group": "melacha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקכז",
+     "to": "סימן תקכז"
+    }
+   ]
+  },
+  {
+   "id": "tz-chiyuv",
+   "name": "חיוב ארבעת הצומות ודיניהם",
+   "moed": "arba-tzomot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקמט",
+     "to": "סימן תקנ"
+    }
+   ]
+  },
+  {
+   "id": "tz-tefila",
+   "name": "תפילת תענית ציבור: עננו וקריאת התורה",
+   "moed": "arba-tzomot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקסו",
+     "to": "סימן תקסו"
+    }
+   ]
+  },
+  {
+   "id": "tz-inyan",
+   "name": "הצומות לעתיד לבוא: \"יהיו לששון ולשמחה\"",
+   "moed": "arba-tzomot",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "ראש השנה",
+     "from": "דף יח.",
+     "to": "דף יח:"
+    }
+   ]
+  },
+  {
+   "id": "tz-kabala",
+   "name": "קבלת התענית",
+   "moed": "arba-tzomot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקסב",
+     "to": "סימן תקסג"
+    }
+   ]
+  },
+  {
+   "id": "tz-leil",
+   "name": "אכילה בלילה שלפני התענית",
+   "moed": "arba-tzomot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקסד",
+     "to": "סימן תקסד"
+    }
+   ]
+  },
+  {
+   "id": "tz-anenu",
+   "name": "עננו בתפילת היחיד",
+   "moed": "arba-tzomot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקסה",
+     "to": "סימן תקסה"
+    }
+   ]
+  },
+  {
+   "id": "tz-teima",
+   "name": "טעימה ורחיצת הפה בתענית",
+   "moed": "arba-tzomot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקסז",
+     "to": "סימן תקסז"
+    }
+   ]
+  },
+  {
+   "id": "tz-ein-gozrin",
+   "name": "ימים שאין גוזרין בהם תענית; ביטול מגילת תענית",
+   "moed": "arba-tzomot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקעב",
+     "to": "סימן תקעג"
+    }
+   ]
+  },
+  {
+   "id": "tz-mekomot",
+   "name": "ההולך ממקום למקום: חומרי המקום בתענית",
+   "moed": "arba-tzomot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקעד",
+     "to": "סימן תקעד"
+    }
+   ]
+  },
+  {
+   "id": "tz-yamim",
+   "name": "ימים שראוי להתענות בהם",
+   "moed": "arba-tzomot",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפ",
+     "to": "סימן תקפ"
+    }
+   ]
+  },
+  {
+   "id": "arba-tzomot-mahut",
+   "name": "ארבע צומות: מהותם ומעלתם",
+   "moed": "arba-tzomot",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "bm-av",
+   "name": "משנכנס אב; תשעת הימים ושבוע שחל בו",
+   "moed": "bein-hametzarim",
+   "group": "tisha-hayamim",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקנא",
+     "to": "סימן תקנא"
+    }
+   ]
+  },
+  {
+   "id": "bm-zecher",
+   "name": "זכר לחורבן; הרואה ערי יהודה בחורבנן",
+   "anchor_note": "דיני זכר לחורבן אינם מזכירים את בין המצרים בשמם",
+   "moed": "bein-hametzarim",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקס",
+     "to": "סימן תקסא"
+    }
+   ]
+  },
+  {
+   "id": "bein-hametzarim-mahut",
+   "name": "בין המצרים: מהותם ומעלתם",
+   "moed": "bein-hametzarim",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "tb-erev",
+   "name": "ערב תשעה באב וסעודה מפסקת",
+   "moed": "tisha-bav",
+   "group": "erev",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקנב",
+     "to": "סימן תקנג"
+    }
+   ]
+  },
+  {
+   "id": "tb-inuyim",
+   "name": "העינויים ולימוד תורה בתשעה באב",
+   "moed": "tisha-bav",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקנד",
+     "to": "סימן תקנד"
+    }
+   ]
+  },
+  {
+   "id": "tb-tefilin",
+   "name": "תפילין, ציצית וישיבה על הקרקע",
+   "moed": "tisha-bav",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקנה",
+     "to": "סימן תקנה"
+    }
+   ]
+  },
+  {
+   "id": "tb-motzash",
+   "name": "תשעה באב שחל במוצאי שבת; עשירי באב",
+   "moed": "tisha-bav",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקנו",
+     "to": "סימן תקנו"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקנח",
+     "to": "סימן תקנח"
+    }
+   ]
+  },
+  {
+   "id": "tb-tefila",
+   "name": "נחם, קינות ואיכה",
+   "moed": "tisha-bav",
+   "group": "kinot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקנז",
+     "to": "סימן תקנז"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקנט",
+     "to": "סימן תקנט"
+    }
+   ]
+  },
+  {
+   "id": "tb-churban",
+   "name": "אגדות החורבן",
+   "anchor_note": "אגדות החורבן בגיטין; הקשר לתשעה באב הוא בתוכן",
+   "moed": "tisha-bav",
+   "group": "churban",
+   "anchors": [
+    {
+     "book": "גיטין",
+     "from": "דף נה:",
+     "to": "דף נח."
+    }
+   ]
+  },
+  {
+   "id": "tisha-bav-mahut",
+   "name": "תשעה באב: מהותו ומעלתו",
+   "moed": "tisha-bav",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "tuav-inyan",
+   "name": "חמישה עשר באב",
+   "moed": "tu-bav",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "תענית",
+     "from": "דף ל:",
+     "to": "דף לא."
+    }
+   ]
+  },
+  {
+   "id": "tu-bav-mahut",
+   "name": "ט״ו באב: מהותו ומעלתו",
+   "moed": "tu-bav",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "el-slichot",
+   "name": "סליחות וימי התחנונים; ערב ראש השנה",
+   "moed": "chodesh-elul",
+   "group": "slichot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפא",
+     "to": "סימן תקפא"
+    }
+   ]
+  },
+  {
+   "id": "rh-din",
+   "name": "יום הדין: שלושה ספרים נפתחים",
+   "moed": "rosh-hashana",
+   "group": "din",
+   "anchors": [
+    {
+     "book": "ראש השנה",
+     "from": "דף טז.",
+     "to": "דף יח."
+    }
+   ]
+  },
+  {
+   "id": "rh-tefila",
+   "name": "תפילות ראש השנה והמלך הקדוש",
+   "moed": "rosh-hashana",
+   "group": "tefilot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפב",
+     "to": "סימן תקפב"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפד",
+     "to": "סימן תקפד"
+    }
+   ]
+  },
+  {
+   "id": "rh-simanim",
+   "name": "סימנים בליל ראש השנה; תענית ושינה",
+   "moed": "rosh-hashana",
+   "group": "seudot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפג",
+     "to": "סימן תקפג"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקצז",
+     "to": "סימן תקצז"
+    }
+   ]
+  },
+  {
+   "id": "rh-shofar-bracha",
+   "name": "ברכת השופר והתוקע",
+   "moed": "rosh-hashana",
+   "group": "shofar",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפה",
+     "to": "סימן תקפה"
+    }
+   ]
+  },
+  {
+   "id": "rh-shofar-kasher",
+   "name": "השופר הכשר ופסוליו",
+   "moed": "rosh-hashana",
+   "group": "shofar",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפו",
+     "to": "סימן תקפו"
+    }
+   ]
+  },
+  {
+   "id": "rh-shofar-shmia",
+   "name": "שמיעת קול שופר: התוקע לבור, הכוונה והזמן",
+   "moed": "rosh-hashana",
+   "group": "shofar",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפז",
+     "to": "סימן תקפח"
+    }
+   ]
+  },
+  {
+   "id": "rh-shofar-chayav",
+   "name": "החייבים בתקיעת שופר",
+   "moed": "rosh-hashana",
+   "group": "shofar",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפט",
+     "to": "סימן תקפט"
+    }
+   ]
+  },
+  {
+   "id": "rh-tekiot",
+   "name": "סדר התקיעות ושיעורן",
+   "moed": "rosh-hashana",
+   "group": "shofar",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקצ",
+     "to": "סימן תקצ"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקצו",
+     "to": "סימן תקצו"
+    }
+   ]
+  },
+  {
+   "id": "rh-musaf",
+   "name": "מלכיות, זכרונות ושופרות; תקיעות על סדר הברכות",
+   "moed": "rosh-hashana",
+   "group": "tefilot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקצא",
+     "to": "סימן תקצה"
+    }
+   ]
+  },
+  {
+   "id": "rh-sheni",
+   "name": "יום שני של ראש השנה",
+   "moed": "rosh-hashana",
+   "group": "tefilot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקצח",
+     "to": "סימן תרא"
+    }
+   ]
+  },
+  {
+   "id": "ayt-seder",
+   "name": "סדר עשרת ימי תשובה",
+   "moed": "aseret-yemei-teshuva",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרב",
+     "to": "סימן תרג"
+    }
+   ]
+  },
+  {
+   "id": "ayt-teshuva",
+   "name": "התשובה ודרכיה",
+   "moed": "aseret-yemei-teshuva",
+   "group": "teshuva",
+   "anchors": [
+    {
+     "book": "משנה תורה, הלכות תשובה",
+     "from": "פרק א",
+     "to": "פרק ד"
+    }
+   ]
+  },
+  {
+   "id": "aseret-yemei-teshuva-mahut",
+   "name": "עשרת ימי תשובה: מהותם ומעלתם",
+   "moed": "aseret-yemei-teshuva",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "yk-erev-achila",
+   "name": "אכילה בערב יום כיפור וכפרות",
+   "moed": "yom-kippur",
+   "group": "erev",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרד",
+     "to": "סימן תרה"
+    }
+   ]
+  },
+  {
+   "id": "yk-piyus",
+   "name": "פיוס חברו, טבילה, וידוי ומלקות",
+   "moed": "yom-kippur",
+   "group": "erev",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרו",
+     "to": "סימן תרז"
+    }
+   ]
+  },
+  {
+   "id": "yk-mafseket",
+   "name": "סעודה מפסקת, תוספת יום כיפור והדלקת נרות",
+   "moed": "yom-kippur",
+   "group": "erev",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרח",
+     "to": "סימן תרי"
+    }
+   ]
+  },
+  {
+   "id": "yk-achila",
+   "name": "איסור אכילה ושתייה ושיעורו",
+   "moed": "yom-kippur",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תריא",
+     "to": "סימן תריב"
+    }
+   ]
+  },
+  {
+   "id": "yk-rechitza",
+   "name": "רחיצה, סיכה, נעילת הסנדל ותשמיש",
+   "moed": "yom-kippur",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תריג",
+     "to": "סימן תרטו"
+    }
+   ]
+  },
+  {
+   "id": "yk-ktanim",
+   "name": "קטנים, עוברה, מניקה וחולה",
+   "moed": "yom-kippur",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרטז",
+     "to": "סימן תריח"
+    }
+   ]
+  },
+  {
+   "id": "yk-tefilot",
+   "name": "סדר התפילות: כל נדרי, שחרית, מוסף ומנחה",
+   "moed": "yom-kippur",
+   "group": "tefilot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תריט",
+     "to": "סימן תרכב"
+    }
+   ]
+  },
+  {
+   "id": "yk-avoda",
+   "name": "סדר עבודת כהן גדול",
+   "moed": "yom-kippur",
+   "group": "avoda",
+   "anchors": [
+    {
+     "book": "משנה תורה, הלכות עבודת יום הכפורים"
+    }
+   ]
+  },
+  {
+   "id": "yk-neila",
+   "name": "נעילה ומוצאי יום כיפור",
+   "moed": "yom-kippur",
+   "group": "neila",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרכג",
+     "to": "סימן תרכד"
+    }
+   ]
+  },
+  {
+   "id": "yk-kapara",
+   "name": "כפרת יום הכיפורים וחילוקי כפרה",
+   "moed": "yom-kippur",
+   "group": "teshuva",
+   "anchors": [
+    {
+     "book": "יומא",
+     "from": "דף פה:",
+     "to": "דף פז:"
+    }
+   ]
+  },
+  {
+   "id": "yom-kippur-mahut",
+   "name": "יום כיפור: מהותו ומעלתו",
+   "moed": "yom-kippur",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "ch-yamim",
+   "name": "ימי חנוכה: הספד, תענית, מלאכה וסעודות",
+   "moed": "chanuka",
+   "group": "minhagim",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרע",
+     "to": "סימן תרע"
+    },
+    {
+     "book": "שבת",
+     "from": "דף כא:",
+     "ref": "י"
+    }
+   ]
+  },
+  {
+   "id": "ch-nes",
+   "name": "נס חנוכה: \"מאי חנוכה\"",
+   "moed": "chanuka",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "שבת",
+     "from": "דף כא:",
+     "to": "דף כא:"
+    }
+   ]
+  },
+  {
+   "id": "ch-seder",
+   "name": "מספר הנרות, מהדרין ומקום ההנחה",
+   "moed": "chanuka",
+   "group": "nerot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרעא",
+     "to": "סימן תרעא"
+    }
+   ]
+  },
+  {
+   "id": "ch-zman",
+   "name": "זמן ההדלקה",
+   "moed": "chanuka",
+   "group": "zmanim",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרעב",
+     "to": "סימן תרעב"
+    },
+    {
+     "book": "שבת",
+     "from": "דף כא:",
+     "ref": "ג",
+     "ref_to": "ד"
+    }
+   ]
+  },
+  {
+   "id": "ch-shmanim",
+   "name": "שמנים ופתילות; כבתה אין זקוק לה; איסור שימוש לאורה",
+   "moed": "chanuka",
+   "group": "nerot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרעג",
+     "to": "סימן תרעג"
+    }
+   ]
+  },
+  {
+   "id": "ch-miner",
+   "name": "מדליקין מנר לנר",
+   "moed": "chanuka",
+   "group": "nerot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרעד",
+     "to": "סימן תרעד"
+    }
+   ]
+  },
+  {
+   "id": "ch-hadlaka",
+   "name": "הדלקה עושה מצווה; מי מדליק",
+   "moed": "chanuka",
+   "group": "nerot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרעה",
+     "to": "סימן תרעה"
+    }
+   ]
+  },
+  {
+   "id": "ch-brachot",
+   "name": "ברכות ההדלקה",
+   "moed": "chanuka",
+   "group": "nerot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרעו",
+     "to": "סימן תרעו"
+    },
+    {
+     "book": "שבת",
+     "from": "דף כג.",
+     "ref": "ו",
+     "ref_to": "ט"
+    },
+    {
+     "book": "סוכה",
+     "from": "דף מו.",
+     "ref": "ח",
+     "ref_to": "י"
+    }
+   ]
+  },
+  {
+   "id": "ch-achsenai",
+   "name": "אכסנאי",
+   "moed": "chanuka",
+   "group": "zmanim",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרעז",
+     "to": "סימן תרעז"
+    },
+    {
+     "book": "שבת",
+     "from": "דף כג.",
+     "ref": "ג"
+    }
+   ]
+  },
+  {
+   "id": "ch-shabbat",
+   "name": "נר חנוכה ונר שבת; ערב שבת ומוצאי שבת",
+   "moed": "chanuka",
+   "group": "zmanim",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרעח",
+     "to": "סימן תרפא"
+    },
+    {
+     "book": "שבת",
+     "from": "דף כג:",
+     "ref": "ג"
+    }
+   ]
+  },
+  {
+   "id": "ch-hallel",
+   "name": "על הניסים, הלל וקריאת התורה",
+   "moed": "chanuka",
+   "group": "hallel",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרפב",
+     "to": "סימן תרפד"
+    }
+   ]
+  },
+  {
+   "id": "chanuka-mahut",
+   "name": "חנוכה: מהותו ומעלתו",
+   "moed": "chanuka",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "ap-seder",
+   "name": "סדר ארבע פרשיות",
+   "moed": "arba-parshiyot",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרפה",
+     "to": "סימן תרפה"
+    }
+   ]
+  },
+  {
+   "id": "arba-parshiyot-mahut",
+   "name": "ארבע פרשיות: מהותן ומעלתן",
+   "moed": "arba-parshiyot",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "te-din",
+   "name": "תענית אסתר",
+   "moed": "taanit-esther",
+   "group": "halachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרפו",
+     "to": "סימן תרפו"
+    }
+   ]
+  },
+  {
+   "id": "taanit-esther-mahut",
+   "name": "תענית אסתר: מהותו ומעלתו",
+   "moed": "taanit-esther",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "pu-chiyuv",
+   "name": "חיוב קריאת המגילה וזמנה",
+   "moed": "purim",
+   "group": "megila",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרפז",
+     "to": "סימן תרפז"
+    }
+   ]
+  },
+  {
+   "id": "pu-mukafin",
+   "name": "כרכים המוקפים חומה; פורים משולש",
+   "moed": "purim",
+   "group": "megila",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרפח",
+     "to": "סימן תרפח"
+    }
+   ]
+  },
+  {
+   "id": "pu-chayavim",
+   "name": "החייבים במגילה: נשים וקטנים",
+   "moed": "purim",
+   "group": "megila",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרפט",
+     "to": "סימן תרפט"
+    }
+   ]
+  },
+  {
+   "id": "pu-kria",
+   "name": "דיני הקריאה: למפרע, בעל פה, בכל לשון",
+   "moed": "purim",
+   "group": "megila",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרצ",
+     "to": "סימן תרצ"
+    }
+   ]
+  },
+  {
+   "id": "pu-ktiva",
+   "name": "כתיבת המגילה",
+   "anchor_note": "\"מגילה\" לבדה אינה מונח של פורים (דו-משמעית), ולכן דיני כתיבתה נראים שקטים",
+   "moed": "purim",
+   "group": "megila",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרצא",
+     "to": "סימן תרצא"
+    }
+   ]
+  },
+  {
+   "id": "pu-brachot",
+   "name": "ברכות המגילה ותפילות היום",
+   "moed": "purim",
+   "group": "megila",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרצב",
+     "to": "סימן תרצג"
+    }
+   ]
+  },
+  {
+   "id": "pu-matanot",
+   "name": "מתנות לאביונים",
+   "moed": "purim",
+   "group": "mitzvot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרצד",
+     "to": "סימן תרצד"
+    }
+   ]
+  },
+  {
+   "id": "pu-seuda",
+   "name": "סעודת פורים ומשלוח מנות",
+   "moed": "purim",
+   "group": "seuda",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרצה",
+     "to": "סימן תרצה"
+    }
+   ]
+  },
+  {
+   "id": "pu-yom",
+   "name": "הספד, תענית ומלאכה בפורים; אדר ראשון",
+   "moed": "purim",
+   "group": "minhagim",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תרצו",
+     "to": "סימן תרצז"
+    }
+   ]
+  },
+  {
+   "id": "pu-agada",
+   "name": "דרשות המגילה",
+   "moed": "purim",
+   "group": "megilat",
+   "anchors": [
+    {
+     "book": "מגילה",
+     "from": "דף י:",
+     "to": "דף יז."
+    }
+   ]
+  },
+  {
+   "id": "purim-mahut",
+   "name": "פורים: מהותו ומעלתו",
+   "moed": "purim",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "tubi-ilanot",
+   "name": "ראש השנה לאילנות",
+   "moed": "tu-bishvat",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "ראש השנה",
+     "from": "דף יד.",
+     "to": "דף טו:"
+    }
+   ]
+  },
+  {
+   "id": "rh-slichot",
+   "name": "סליחות וההכנה לראש השנה",
+   "moed": "rosh-hashana",
+   "group": "elul-hachana",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקפא",
+     "to": "סימן תקפא"
+    }
+   ]
+  },
+  {
+   "id": "rosh-hashana-mahut",
+   "name": "ראש השנה: מהותו ומעלתו",
+   "moed": "rosh-hashana",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "st-inyana",
+   "name": "חמשה דברים שאירעו בשבעה עשר בתמוז",
+   "moed": "shiva-asar-btamuz",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "תענית",
+     "from": "דף כו.",
+     "to": "דף כח:"
+    }
+   ]
+  },
+  {
+   "id": "shiva-asar-btamuz-mahut",
+   "name": "שבעה עשר בתמוז: מהותו ומעלתו",
+   "moed": "shiva-asar-btamuz",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "chm-tefilin",
+   "name": "תפילין בחול המועד",
+   "moed": "chol-hamoed",
+   "group": "tefilot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן לא",
+     "to": "סימן לא"
+    }
+   ]
+  },
+  {
+   "id": "chm-pinui",
+   "name": "פינוי מחצר לחצר וצורכי בהמה במועד",
+   "moed": "chol-hamoed",
+   "group": "melacha",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקלה",
+     "to": "סימן תקלו"
+    }
+   ]
+  },
+  {
+   "id": "chol-hamoed-mahut",
+   "name": "חול המועד: מהותם ומעלתם",
+   "moed": "chol-hamoed",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "sa-geshem",
+   "name": "משיב הרוח ותפילת גשם",
+   "moed": "shmini-atzeret",
+   "group": "geshem",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן קיד",
+     "to": "סימן קיד"
+    }
+   ],
+   "also": [
+    {
+     "moed": "sheelat-geshamim",
+     "group": "hazkara"
+    }
+   ]
+  },
+  {
+   "id": "shmini-atzeret-mahut",
+   "name": "שמיני עצרת ושמחת תורה: מהותו ומעלתו",
+   "moed": "shmini-atzeret",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "sg-zman",
+   "name": "זמן שאלת טל ומטר בארץ ישראל ובחוץ לארץ",
+   "moed": "sheelat-geshamim",
+   "group": "zman",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן קיז",
+     "seif": "א"
+    },
+    {
+     "book": "תענית",
+     "from": "דף ד:",
+     "to": "דף ה."
+    },
+    {
+     "book": "תענית",
+     "from": "דף י."
+    }
+   ],
+   "scope": "מאימתי שואלין טל ומטר: ז׳ במרחשון בארץ ישראל, יום השישים לתקופה בחוץ לארץ, ועד מתי שואלין"
+  },
+  {
+   "id": "sg-yechidim",
+   "name": "מקומות ויחידים הצריכים גשם בימות החמה",
+   "moed": "sheelat-geshamim",
+   "group": "zman",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן קיז",
+     "seif": "ב"
+    }
+   ],
+   "scope": "מקום או יחידים הצריכים גשם בימות החמה: שואלין בשומע תפילה ולא בברכת השנים",
+   "note": "עוגן הגמרא (תענית יד:) הוסר 5.10.2026: הדף כולו תעניות, והגשר הביא רמב\"ם תעניות ונפילת אפיים."
+  },
+  {
+   "id": "sg-ben-eretz",
+   "name": "בן ארץ ישראל בחוץ לארץ ובן חוץ לארץ בארץ ישראל",
+   "moed": "sheelat-geshamim",
+   "group": "zman",
+   "anchors": [],
+   "note": "עניין תוכן: הנוסע בין ארץ ישראל לחוץ לארץ — כמנהג איזה מקום ישאל, דעתו לחזור, ובימים שבין ז' בחשוון לתאריך חוץ לארץ. אין לו סעיף בשו\"ע; ממולא מפסקי הסיווג (4.10.2026).",
+   "scope": "בן ארץ ישראל שהלך לחוץ לארץ, או בן חוץ לארץ שבא לארץ ישראל: כמנהג איזה מקום ישאל, ודעתו לחזור"
+  },
+  {
+   "id": "sg-taut",
+   "name": "שכח או טעה בשאלת גשמים: חזרה וברכה לבטלה",
+   "moed": "sheelat-geshamim",
+   "group": "taut",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן קיז",
+     "seif": "ג",
+     "seif_to": "ה"
+    }
+   ],
+   "scope": "לא שאל מטר בימות הגשמים או שאל בימות החמה: מתי מחזירין, תשלומין, ואם ברכותיו לבטלה"
+  },
+  {
+   "id": "sg-safek",
+   "name": "ספק אם שאל או הזכיר: שלושים יום ותשעים פעמים",
+   "moed": "sheelat-geshamim",
+   "group": "taut",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן קיד",
+     "seif": "ח",
+     "seif_to": "ט"
+    }
+   ],
+   "scope": "נסתפק אם שאל או הזכיר: חזקת שלושים יום, אמירת תשעים פעמים, ומי שהשתנה דינו בספק"
+  },
+  {
+   "id": "sg-gdula",
+   "name": "גדולת יום הגשמים ועצירת גשמים",
+   "moed": "sheelat-geshamim",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "תענית",
+     "from": "דף ז.",
+     "ref": "ב",
+     "ref_to": "ד"
+    },
+    {
+     "book": "תענית",
+     "from": "דף ז:",
+     "ref": "ב",
+     "ref_to": "טו"
+    },
+    {
+     "book": "תענית",
+     "from": "דף ח.",
+     "ref": "יב",
+     "ref_to": "יח"
+    },
+    {
+     "book": "תענית",
+     "from": "דף ח:"
+    }
+   ],
+   "scope": "גדולת יום הגשמים, מפתח של גשמים, ועצירת גשמים בעוון"
+  },
+  {
+   "id": "sheelat-geshamim-mahut",
+   "name": "שאלת גשמים: מהותו ומעלתו",
+   "moed": "sheelat-geshamim",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: עניין הגשמים והשאלה עליהם, טעמי הזמנים, דרוש על הגשם. ממולא מפסקי הסיווג בלבד (4.10.2026).",
+   "scope": "עניין הגשמים והשאלה עליהם: טעמי הזמנים, דרוש ומחשבה על הגשם והתפילה עליו"
+  },
+  {
+   "id": "tubi-brachot",
+   "name": "ברכות הפירות וקדימה בברכות",
+   "anchor_note": "ברכות הפירות נקשרו לט\"ו בשבט במנהג, לא בגוף הדין",
+   "moed": "tu-bishvat",
+   "group": "brachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן רב",
+     "to": "סימן רו"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן ריא",
+     "to": "סימן ריא"
+    }
+   ]
+  },
+  {
+   "id": "tubi-minhag",
+   "name": "תחנון ומנהגי היום",
+   "moed": "tu-bishvat",
+   "group": "minhagim",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן קלא",
+     "to": "סימן קלא",
+     "seif": "ו",
+     "nidon": "ימים שאין נופלים בהם על פניהם, ובהם חמשה עשר בשבט"
+    }
+   ]
+  },
+  {
+   "id": "tu-bishvat-mahut",
+   "name": "ט״ו בשבט: מהותו ומעלתו",
+   "moed": "tu-bishvat",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "pe-hachana",
+   "name": "שואלין ודורשין שלושים יום",
+   "moed": "pesach",
+   "group": "hachana",
+   "anchors": [
+    {
+     "book": "פסחים",
+     "from": "דף ו.",
+     "to": "דף ו:"
+    }
+   ]
+  },
+  {
+   "id": "pe-shviei",
+   "name": "קריעת ים סוף ושירת הים",
+   "anchor_note": "הסוגיה בסוטה על שירת הים; הקשר לשביעי של פסח הוא בתוכן, לא בשם",
+   "moed": "pesach",
+   "group": "shviei",
+   "anchors": [
+    {
+     "book": "סוטה",
+     "from": "דף ל:",
+     "to": "דף לא."
+    }
+   ]
+  },
+  {
+   "id": "pesach-mahut",
+   "name": "פסח: מהותו ומעלתו",
+   "moed": "pesach",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "ps-inyana",
+   "name": "הטמאים ששאלו למה נגרע",
+   "moed": "pesach-sheni",
+   "group": "inyana",
+   "anchors": [
+    {
+     "book": "סוכה",
+     "from": "דף כה.",
+     "to": "דף כה:"
+    }
+   ]
+  },
+  {
+   "id": "pesach-sheni-mahut",
+   "name": "פסח שני: מהותו ומעלתו",
+   "moed": "pesach-sheni",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "lb-rashbi",
+   "name": "רבי שמעון בר יוחאי",
+   "anchor_note": "אגדת רשב\"י במערה בשבת; הקשר לל\"ג בעומר הוא בתוכן",
+   "moed": "lag-baomer",
+   "group": "rashbi",
+   "anchors": [
+    {
+     "book": "שבת",
+     "from": "דף לג:",
+     "to": "דף לד."
+    }
+   ]
+  },
+  {
+   "id": "lag-baomer-mahut",
+   "name": "ל״ג בעומר: מהותו ומעלתו",
+   "moed": "lag-baomer",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "sh-rut",
+   "name": "מגילת רות",
+   "anchor_note": "מגילת רות עצמה; הקשר לשבועות הוא במנהג הקריאה",
+   "moed": "shavuot",
+   "group": "megilat",
+   "anchors": [
+    {
+     "book": "רות"
+    }
+   ]
+  },
+  {
+   "id": "shavuot-mahut",
+   "name": "שבועות: מהותו ומעלתו",
+   "moed": "shavuot",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "el-teshuva",
+   "name": "עבודת התשובה בחודש אלול",
+   "moed": "chodesh-elul",
+   "group": "teshuva",
+   "anchors": [
+    {
+     "book": "משנה תורה, הלכות תשובה",
+     "from": "פרק ז",
+     "to": "פרק ז"
+    },
+    {
+     "book": "פרקי דרבי אליעזר",
+     "from": "פרק מו",
+     "to": "פרק מו"
+    },
+    {
+     "book": "בני יששכר",
+     "from": "אלול",
+     "to": "אלול"
+    }
+   ]
+  },
+  {
+   "id": "chodesh-elul-mahut",
+   "name": "חודש אלול: מהותו ומעלתו",
+   "moed": "chodesh-elul",
+   "group": "inyana",
+   "anchors": [],
+   "note": "עניין תוכן: מהות היום, מעלתו, הגדרתו ושמו. ממולא מפסקי הסיווג בלבד (26.9.2026)."
+  },
+  {
+   "id": "yt-melacha",
+   "name": "מלאכות האסורות ביום טוב והיתר אוכל נפש",
+   "moed": "yom-tov",
+   "group": "ochel-nefesh",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תצה",
+     "to": "סימן תצה"
+    }
+   ]
+  },
+  {
+   "id": "yt-sheni-galuyot",
+   "name": "יום טוב שני של גלויות",
+   "moed": "yom-tov",
+   "group": "yt-sheni",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תצו",
+     "to": "סימן תצו"
+    }
+   ]
+  },
+  {
+   "id": "yt-hachana",
+   "name": "הכנה ביום טוב: צידה ובעלי חיים",
+   "moed": "yom-tov",
+   "group": "muktze",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תצז",
+     "to": "סימן תצז"
+    }
+   ]
+  },
+  {
+   "id": "yt-shechita",
+   "name": "שחיטה ביום טוב",
+   "moed": "yom-tov",
+   "group": "ochel-nefesh",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תצח",
+     "to": "סימן תצח"
+    }
+   ]
+  },
+  {
+   "id": "yt-melicha",
+   "name": "הפשטה ומליחה; קניית בשר ביום טוב",
+   "moed": "yom-tov",
+   "group": "ochel-nefesh",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תצט",
+     "to": "סימן תק"
+    }
+   ]
+  },
+  {
+   "id": "yt-etzim",
+   "name": "עצים האסורים והמותרים בהסקה",
+   "moed": "yom-tov",
+   "group": "muktze",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקא",
+     "to": "סימן תקא"
+    }
+   ]
+  },
+  {
+   "id": "yt-havara",
+   "name": "הוצאת אש, הבערה וחימום מים",
+   "moed": "yom-tov",
+   "group": "ochel-nefesh",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקב",
+     "to": "סימן תקב"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקיא",
+     "to": "סימן תקיא"
+    }
+   ]
+  },
+  {
+   "id": "yt-lechavero",
+   "name": "אין מבשלין מיום טוב לחברו",
+   "moed": "yom-tov",
+   "group": "muktze",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקג",
+     "to": "סימן תקג"
+    }
+   ]
+  },
+  {
+   "id": "yt-tavlin",
+   "name": "דיכת תבלין וחליבה ביום טוב",
+   "moed": "yom-tov",
+   "group": "ochel-nefesh",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקד",
+     "to": "סימן תקה"
+    }
+   ],
+   "anchor_note": "הלכות יום טוב אינן מזכירות חג בשמו אלא \"יום טוב\", ושער הטקסט (build-topics.py) כבר דורש שכל מקור יזכיר אותו"
+  },
+  {
+   "id": "yt-lisha",
+   "name": "לישה, אפייה וצלייה ביום טוב",
+   "moed": "yom-tov",
+   "group": "ochel-nefesh",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקו",
+     "to": "סימן תקח"
+    }
+   ]
+  },
+  {
+   "id": "yt-shinui",
+   "name": "מכשירי אוכל נפש ומלאכה על ידי שינוי",
+   "moed": "yom-tov",
+   "group": "ochel-nefesh",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקט",
+     "to": "סימן תקי"
+    }
+   ]
+  },
+  {
+   "id": "yt-nochri",
+   "name": "בישול לצורך נכרי ביום טוב",
+   "moed": "yom-tov",
+   "group": "ochel-nefesh",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקיב",
+     "to": "סימן תקיב"
+    }
+   ]
+  },
+  {
+   "id": "yt-beitza",
+   "name": "ביצה שנולדה ביום טוב",
+   "moed": "yom-tov",
+   "group": "muktze",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקיג",
+     "to": "סימן תקיג"
+    }
+   ]
+  },
+  {
+   "id": "yt-kibui",
+   "name": "כיבוי ביום טוב",
+   "moed": "yom-tov",
+   "group": "melachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקיד",
+     "to": "סימן תקיד"
+    }
+   ]
+  },
+  {
+   "id": "yt-techum",
+   "name": "דברים שבאו מחוץ לתחום",
+   "moed": "yom-tov",
+   "group": "hotzaa",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקטו",
+     "to": "סימן תקטו"
+    }
+   ]
+  },
+  {
+   "id": "yt-mishloach",
+   "name": "שילוח מנות וקנייה מן החנווני",
+   "moed": "yom-tov",
+   "group": "hotzaa",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקטז",
+     "to": "סימן תקיז"
+    }
+   ]
+  },
+  {
+   "id": "yt-hotzaa",
+   "name": "הוצאה, טלטול ועירובי חצרות ביום טוב",
+   "moed": "yom-tov",
+   "group": "hotzaa",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקיח",
+     "to": "סימן תקיח"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקכב",
+     "to": "סימן תקכב"
+    },
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקכח",
+     "to": "סימן תקכח"
+    }
+   ]
+  },
+  {
+   "id": "yt-bayit",
+   "name": "תריסים, כיבוד הבית ושלשול פירות",
+   "moed": "yom-tov",
+   "group": "melachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקיט",
+     "to": "סימן תקכא"
+    }
+   ]
+  },
+  {
+   "id": "yt-behema",
+   "name": "בהמות ביום טוב ושאר שבותים",
+   "moed": "yom-tov",
+   "group": "melachot",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקכג",
+     "to": "סימן תקכד"
+    }
+   ]
+  },
+  {
+   "id": "yt-halvaa",
+   "name": "הלוואה ביום טוב",
+   "moed": "yom-tov",
+   "group": "hotzaa",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקכה",
+     "to": "סימן תקכה"
+    }
+   ]
+  },
+  {
+   "id": "yt-met",
+   "name": "מת ביום טוב",
+   "moed": "yom-tov",
+   "group": "met",
+   "anchors": [
+    {
+     "book": "שולחן ערוך, אורח חיים",
+     "from": "סימן תקכו",
+     "to": "סימן תקכו"
+    }
+   ]
+  }
+ ]
+}

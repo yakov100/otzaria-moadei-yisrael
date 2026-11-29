@@ -1,9 +1,80 @@
-# מדווח הקריסות של אוצריא (Sentry) כותב לתיקייה שממנה הורץ otzaria.exe.
-# הקובץ נושא installation_id שמזהה את המחשב.
-.sentry-native/
+# עותק מקומי של תיעוד ה-SDK של אוצריא: הרישיון של אוצריא לא מתיר להפיץ אותו.
+/docs/
 
-# חבילות ארוזות: תוצר בנייה, לא מקור.
-*.otzplugin
+# פלט של _dev/check-books.ps1: מציג אילו ספרים אישיים יש במחשב.
+_dev/book-audit.txt
 
 # שרת הפיתוח (_dev/serve.ps1) שומר כאן קבצים מבקשות __save.
 _out/
+
+# חבילות ארוזות. תוצר בנייה ולא מקור — נבנות מחדש ב-otzaria pack-plugin,
+# ומשקלן כ-90MB לכל גרסה מאז 0.11.0 (המסמכים בתוך התוסף).
+*.otzplugin
+
+# קליטת הפלט של האורז מ-PowerShell
+pack.out
+pack.err
+
+# הגדרות מקומיות של Claude Code — ייחודיות למכונה
+.claude/settings.local.json
+
+# מטמון של פייתון
+__pycache__/
+
+# ספירות הגולמיות של סריקת הספרייה (כ-22MB). נוצרות מחדש ב-_dev/scan-library.py
+_dev/library-scan.json
+_dev/topics-out.json
+_dev/topics-raw.json
+_dev/topics-raw-report.txt
+# פרופילי העניינים והמועמדים לסיווג (topicgraph/candidates.py) — נגזרים מהריצה
+_dev/profiles.json
+_dev/candidates.json
+_dev/candidates-pilot.json
+
+# סיווג המועמדים בסוכני משנה: קלט ופלט גולמיים ובדיקונים. המטמון cache.json
+# ו-meta.json נשמרים — מהם נבנה התוסף.
+_dev/classify/in*/
+_dev/classify/out*/
+# רשימות מזהים ארעיות של סבבי סיווג (conf1, new-tocs, stale-tocs)
+_dev/classify/*-tocs.txt
+_dev/classify/conf1.txt
+_dev/classify/probe-log.txt
+_dev/classify/__pycache__/
+
+# סט הזהב: הדגימה, הטקסט לשופטים, פסקיהם והמחלוקות לדף הביקורת. הזהב עצמו,
+# _dev/gold/moadim-gold.json, נשמר.
+_dev/gold/in/
+_dev/gold/out/
+_dev/gold/sample.json
+_dev/gold/agreed.json
+_dev/gold/review.json
+_dev/gold/probe-log.txt
+
+# עבודת הניסוח של שורות הנידון: קלט גולמי, בדיקונים ותוצרי ביניים.
+# המטמון עצמו, _dev/nidon.json, נשמר — ממנו נבנה התוסף.
+_dev/nidon/*
+!_dev/nidon/PROMPT.md
+
+# מדווח הקריסות של אוצריא (Sentry) כותב לתיקייה שממנה הורץ otzaria.exe — וזו
+# תיקיית הריפו כשמריצים pack-plugin מכאן. מכיל installation_id שמזהה את המחשב.
+.sentry-native/
+
+# פלט ברירת המחדל של _dev/sqlquery.ps1
+_dev/query-out.txt
+_dev/gold/in3/
+_dev/gold/in4/
+_dev/gold/review-all.json
+
+# המסנן הנלמד (_dev/recall): גיבוי לפני הריצה, המודל המאומן (12MB, נבנה ב-train.py), יומנים
+_dev/recall/_before/
+_dev/recall/model.json
+_dev/recall/progress.jsonl
+_dev/recall/*.log
+_dev/recall/*-tocs.txt
+
+# verify stage batches and build logs
+_dev/verify/in*/
+_dev/verify/out*/
+_dev/verify/out5-aside/
+_dev/verify/*.log
+_dev/verify/__pycache__/

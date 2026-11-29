@@ -1,0 +1,2676 @@
+[
+{
+"toc": 22662,
+"moed": null,
+"band": "llm",
+"rel": 0.4571,
+"pred": "sukkot"
+},
+{
+"toc": 29131,
+"moed": null,
+"band": "none",
+"rel": 0.0143,
+"pred": "purim"
+},
+{
+"toc": 1939611,
+"moed": "pesach",
+"band": "none",
+"rel": 0.5101,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 1939660,
+"moed": "chol-hamoed",
+"band": "none",
+"rel": 0.7624,
+"pred": "chol-hamoed"
+},
+{
+"toc": 34072,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9743,
+"pred": "purim"
+},
+{
+"toc": 34142,
+"moed": null,
+"band": "llm",
+"rel": 0.1559,
+"pred": "purim"
+},
+{
+"toc": 34788,
+"moed": null,
+"band": "llm",
+"rel": 0.0885,
+"pred": "sfirat-haomer"
+},
+{
+"toc": 35059,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9474,
+"pred": "purim"
+},
+{
+"toc": 35664,
+"moed": "arba-parshiyot",
+"band": "none",
+"rel": 0.6573,
+"pred": "sfirat-haomer"
+},
+{
+"toc": 36166,
+"moed": null,
+"band": "llm",
+"rel": 0.9484,
+"pred": "sfirat-haomer"
+},
+{
+"toc": 36189,
+"moed": null,
+"band": "llm",
+"rel": 0.3967,
+"pred": "sfirat-haomer"
+},
+{
+"toc": 36470,
+"moed": "tisha-bav",
+"band": "llm",
+"rel": 0.7964,
+"pred": "tisha-bav"
+},
+{
+"toc": 37304,
+"moed": null,
+"band": "llm",
+"rel": 0.8676,
+"pred": "purim"
+},
+{
+"toc": 38900,
+"moed": "purim",
+"band": "none",
+"rel": 0.4529,
+"pred": "purim"
+},
+{
+"toc": 39886,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.7714,
+"pred": "sfirat-haomer"
+},
+{
+"toc": 40743,
+"moed": "purim",
+"band": "llm",
+"rel": 0.8819,
+"pred": "purim"
+},
+{
+"toc": 43411,
+"moed": null,
+"band": "llm",
+"rel": 0.7533,
+"pred": "shavuot"
+},
+{
+"toc": 43427,
+"moed": null,
+"band": "llm",
+"rel": 0.4035,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 43441,
+"moed": null,
+"band": "llm",
+"rel": 0.3378,
+"pred": "purim"
+},
+{
+"toc": 43461,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.1741,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 43477,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.8592,
+"pred": "purim"
+},
+{
+"toc": 43479,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.5993,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 44721,
+"moed": null,
+"band": "llm",
+"rel": 0.3805,
+"pred": "chanuka"
+},
+{
+"toc": 45741,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.7356,
+"pred": "purim"
+},
+{
+"toc": 45772,
+"moed": "rosh-hashana",
+"band": "llm",
+"rel": 0.9416,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 46166,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.6638,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 46234,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.5843,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 46256,
+"moed": "chodesh-nisan",
+"band": "llm",
+"rel": 0.8044,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 46372,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.9029,
+"pred": "shviei-pesach"
+},
+{
+"toc": 47624,
+"moed": null,
+"band": "llm",
+"rel": 0.3819,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 47694,
+"moed": null,
+"band": "none",
+"rel": 0.3981,
+"pred": "chanuka"
+},
+{
+"toc": 47701,
+"moed": null,
+"band": "llm",
+"rel": 0.222,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 47825,
+"moed": "rosh-hashana",
+"band": "llm",
+"rel": 0.3273,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 47834,
+"moed": "yom-kippur",
+"band": "llm",
+"rel": 0.3717,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 48640,
+"moed": null,
+"band": "llm",
+"rel": 0.2808,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 48644,
+"moed": "purim",
+"band": "llm",
+"rel": 0.7941,
+"pred": "purim"
+},
+{
+"toc": 2449362,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.944,
+"pred": "chanuka"
+},
+{
+"toc": 49914,
+"moed": "shavuot",
+"band": "out:passing",
+"rel": 0.7699,
+"pred": "shavuot"
+},
+{
+"toc": 49919,
+"moed": null,
+"band": "llm",
+"rel": 0.632,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 52654,
+"moed": null,
+"band": "llm",
+"rel": 0.694,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 52819,
+"moed": null,
+"band": "llm",
+"rel": 0.4247,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 52941,
+"moed": null,
+"band": "llm",
+"rel": 0.3458,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 54472,
+"moed": null,
+"band": "out:passing",
+"rel": 0.3201,
+"pred": "shavuot"
+},
+{
+"toc": 54500,
+"moed": null,
+"band": "none",
+"rel": 0.244,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 56415,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.9028,
+"pred": "chanuka"
+},
+{
+"toc": 56425,
+"moed": null,
+"band": "llm",
+"rel": 0.2596,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59100,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.8926,
+"pred": "chanuka"
+},
+{
+"toc": 59101,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.8124,
+"pred": "chanuka"
+},
+{
+"toc": 59117,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.8092,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59128,
+"moed": null,
+"band": "llm",
+"rel": 0.9199,
+"pred": "chanuka"
+},
+{
+"toc": 59196,
+"moed": null,
+"band": "none",
+"rel": 0.4818,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59244,
+"moed": null,
+"band": "llm",
+"rel": 0.4557,
+"pred": "shviei-pesach"
+},
+{
+"toc": 59257,
+"moed": null,
+"band": "llm",
+"rel": 0.4754,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59315,
+"moed": "purim",
+"band": "llm",
+"rel": 0.901,
+"pred": "purim"
+},
+{
+"toc": 59317,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9349,
+"pred": "purim"
+},
+{
+"toc": 59345,
+"moed": "arba-parshiyot",
+"band": "none",
+"rel": 0.7276,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59347,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.8924,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59425,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.6305,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59430,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.3786,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59478,
+"moed": "lag-baomer",
+"band": "llm",
+"rel": 0.8125,
+"pred": "shavuot"
+},
+{
+"toc": 59623,
+"moed": null,
+"band": "llm",
+"rel": 0.3642,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 59769,
+"moed": "aseret-yemei-teshuva",
+"band": "llm",
+"rel": 0.5421,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 59796,
+"moed": "sukkot",
+"band": "llm",
+"rel": 0.8665,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 61051,
+"moed": "lag-baomer",
+"band": "llm",
+"rel": 0.9162,
+"pred": "chanuka"
+},
+{
+"toc": 62497,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.5979,
+"pred": "chanuka"
+},
+{
+"toc": 62508,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.8268,
+"pred": "chanuka"
+},
+{
+"toc": 62636,
+"moed": "tu-bishvat",
+"band": "llm",
+"rel": 0.6952,
+"pred": "shavuot"
+},
+{
+"toc": 62725,
+"moed": null,
+"band": "out:passing",
+"rel": 0.3791,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 62738,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.1243,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 62741,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9148,
+"pred": "purim"
+},
+{
+"toc": 62766,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.5555,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 62979,
+"moed": "lag-baomer",
+"band": "llm",
+"rel": 0.7178,
+"pred": "purim"
+},
+{
+"toc": 62981,
+"moed": null,
+"band": "llm",
+"rel": 0.0674,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 63289,
+"moed": "tu-bav",
+"band": "llm",
+"rel": 0.9035,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 63454,
+"moed": "aseret-yemei-teshuva",
+"band": "llm",
+"rel": 0.9547,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 63537,
+"moed": "sukkot",
+"band": "llm",
+"rel": 0.9631,
+"pred": "sukkot"
+},
+{
+"toc": 63702,
+"moed": null,
+"band": "llm",
+"rel": 0.3265,
+"pred": "shavuot"
+},
+{
+"toc": 63789,
+"moed": null,
+"band": "llm",
+"rel": 0.0798,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 63820,
+"moed": null,
+"band": "llm",
+"rel": 0.5598,
+"pred": "purim"
+},
+{
+"toc": 64124,
+"moed": null,
+"band": "llm",
+"rel": 0.4716,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 64296,
+"moed": "rosh-hashana",
+"band": "llm",
+"rel": 0.6847,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 64426,
+"moed": null,
+"band": "llm",
+"rel": 0.6584,
+"pred": "shavuot"
+},
+{
+"toc": 133387,
+"moed": "aseret-yemei-teshuva",
+"band": "none",
+"rel": 0.7651,
+"pred": "chodesh-elul"
+},
+{
+"toc": 133432,
+"moed": "shavuot",
+"band": "none",
+"rel": 0.5916,
+"pred": "shavuot"
+},
+{
+"toc": 133544,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.5768,
+"pred": "shviei-pesach"
+},
+{
+"toc": 135763,
+"moed": "yom-kippur",
+"band": "none",
+"rel": 0.8414,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 136229,
+"moed": "rosh-hashana",
+"band": "llm",
+"rel": 0.6521,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 136606,
+"moed": null,
+"band": "out:passing",
+"rel": 0.3462,
+"pred": "yom-kippur"
+},
+{
+"toc": 136632,
+"moed": null,
+"band": "llm",
+"rel": 0.8502,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 136878,
+"moed": null,
+"band": "llm",
+"rel": 0.8696,
+"pred": "arba-tzomot"
+},
+{
+"toc": 136913,
+"moed": "rosh-chodesh",
+"band": "llm",
+"rel": 0.4541,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 136920,
+"moed": null,
+"band": "llm",
+"rel": 0.3683,
+"pred": "rosh-hashana"
+},
+{
+"toc": 137080,
+"moed": null,
+"band": "llm",
+"rel": 0.5494,
+"pred": "rosh-hashana"
+},
+{
+"toc": 137219,
+"moed": null,
+"band": "none",
+"rel": 0.5342,
+"pred": "chodesh-elul"
+},
+{
+"toc": 246724,
+"moed": null,
+"band": "llm",
+"rel": 0.4187,
+"pred": "chodesh-elul"
+},
+{
+"toc": 247281,
+"moed": null,
+"band": "llm",
+"rel": 0.1565,
+"pred": "purim"
+},
+{
+"toc": 247290,
+"moed": null,
+"band": "none",
+"rel": 0.1312,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 247535,
+"moed": null,
+"band": "llm",
+"rel": 0.1281,
+"pred": "shavuot"
+},
+{
+"toc": 247551,
+"moed": null,
+"band": "out:passing",
+"rel": 0.2023,
+"pred": "chodesh-elul"
+},
+{
+"toc": 272468,
+"moed": "rosh-hashana",
+"band": "llm",
+"rel": 0.6498,
+"pred": "rosh-hashana"
+},
+{
+"toc": 273044,
+"moed": "rosh-hashana",
+"band": "llm",
+"rel": 0.9122,
+"pred": "rosh-hashana"
+},
+{
+"toc": 297509,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1208,
+"pred": "shavuot"
+},
+{
+"toc": 300293,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.3141,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 300484,
+"moed": null,
+"band": "out:passing",
+"rel": 0.325,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 300513,
+"moed": null,
+"band": "llm",
+"rel": 0.1751,
+"pred": "shavuot"
+},
+{
+"toc": 300954,
+"moed": null,
+"band": "in:graph",
+"rel": 0.1445,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 302543,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1492,
+"pred": "shavuot"
+},
+{
+"toc": 302616,
+"moed": null,
+"band": "llm",
+"rel": 0.1201,
+"pred": "shavuot"
+},
+{
+"toc": 302889,
+"moed": "taanit-esther",
+"band": "none",
+"rel": 0.8259,
+"pred": "purim"
+},
+{
+"toc": 525091,
+"moed": null,
+"band": "llm",
+"rel": 0.0522,
+"pred": "chodesh-elul"
+},
+{
+"toc": 525462,
+"moed": null,
+"band": "out:passing",
+"rel": 0.0458,
+"pred": "chodesh-elul"
+},
+{
+"toc": 526048,
+"moed": "sukkot",
+"band": "llm",
+"rel": 0.7913,
+"pred": "sukkot"
+},
+{
+"toc": 526254,
+"moed": null,
+"band": "llm",
+"rel": 0.7661,
+"pred": "purim"
+},
+{
+"toc": 526256,
+"moed": null,
+"band": "llm",
+"rel": 0.727,
+"pred": "purim"
+},
+{
+"toc": 526498,
+"moed": "pesach",
+"band": "in:graph",
+"rel": 0.3683,
+"pred": "shavuot"
+},
+{
+"toc": 526526,
+"moed": "rosh-hashana",
+"band": "in:graph",
+"rel": 0.55,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 526541,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.6013,
+"pred": "chanuka"
+},
+{
+"toc": 526616,
+"moed": null,
+"band": "llm",
+"rel": 0.1325,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 526671,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1679,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 526672,
+"moed": "pesach-sheni",
+"band": "llm",
+"rel": 0.3765,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 526839,
+"moed": "arba-parshiyot",
+"band": "in:graph",
+"rel": 0.6684,
+"pred": "purim"
+},
+{
+"toc": 526843,
+"moed": "arba-parshiyot",
+"band": "in:graph",
+"rel": 0.7177,
+"pred": "purim"
+},
+{
+"toc": 526982,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9011,
+"pred": "purim"
+},
+{
+"toc": 527043,
+"moed": null,
+"band": "llm",
+"rel": 0.6907,
+"pred": "purim"
+},
+{
+"toc": 527151,
+"moed": "taanit-esther",
+"band": "llm",
+"rel": 0.9729,
+"pred": "purim"
+},
+{
+"toc": 527152,
+"moed": "purim",
+"band": "none",
+"rel": 0.7918,
+"pred": "purim"
+},
+{
+"toc": 643837,
+"moed": "rosh-chodesh",
+"band": "llm",
+"rel": 0.5277,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 643859,
+"moed": "hoshana-raba",
+"band": "llm",
+"rel": 0.9838,
+"pred": "hoshana-raba"
+},
+{
+"toc": 644314,
+"moed": "yom-tov",
+"band": "none",
+"rel": 0.6157,
+"pred": "yom-tov"
+},
+{
+"toc": 710433,
+"moed": "purim",
+"band": "llm",
+"rel": 0.8544,
+"pred": "purim"
+},
+{
+"toc": 2448749,
+"moed": null,
+"band": "llm",
+"rel": 0.393,
+"pred": "chanuka"
+},
+{
+"toc": 2448845,
+"moed": null,
+"band": "in:graph",
+"rel": 0.159,
+"pred": "yom-tov"
+},
+{
+"toc": 711619,
+"moed": "arba-parshiyot",
+"band": "in:graph",
+"rel": 0.8864,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 712460,
+"moed": null,
+"band": "in:graph",
+"rel": 0.1438,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 712487,
+"moed": "yom-tov",
+"band": "in:graph",
+"rel": 0.8629,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 712582,
+"moed": "yom-kippur",
+"band": "llm",
+"rel": 0.1501,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 716517,
+"moed": null,
+"band": "llm",
+"rel": 0.2307,
+"pred": "shavuot"
+},
+{
+"toc": 716772,
+"moed": null,
+"band": "llm",
+"rel": 0.2171,
+"pred": "yom-tov"
+},
+{
+"toc": 717085,
+"moed": "yom-tov",
+"band": "llm",
+"rel": 0.4621,
+"pred": "yom-tov"
+},
+{
+"toc": 717088,
+"moed": "yom-tov",
+"band": "in:graph",
+"rel": 0.2426,
+"pred": "yom-tov"
+},
+{
+"toc": 717536,
+"moed": null,
+"band": "llm",
+"rel": 0.1228,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 718857,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.8439,
+"pred": "chanuka"
+},
+{
+"toc": 718865,
+"moed": "taanit-esther",
+"band": "llm",
+"rel": 0.9639,
+"pred": "purim"
+},
+{
+"toc": 718873,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.8949,
+"pred": "purim"
+},
+{
+"toc": 718890,
+"moed": "pesach",
+"band": "in:graph",
+"rel": 0.8614,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 718892,
+"moed": "chol-hamoed",
+"band": "llm",
+"rel": 0.7741,
+"pred": "chol-hamoed"
+},
+{
+"toc": 718910,
+"moed": "shavuot",
+"band": "llm",
+"rel": 0.6926,
+"pred": "shavuot"
+},
+{
+"toc": 718935,
+"moed": "tisha-bav",
+"band": "in:graph",
+"rel": 0.9397,
+"pred": "tisha-bav"
+},
+{
+"toc": 719274,
+"moed": "arba-parshiyot",
+"band": "in:graph",
+"rel": 0.9589,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 719710,
+"moed": "arba-parshiyot",
+"band": "in:graph",
+"rel": 0.9046,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 720778,
+"moed": "sukkot",
+"band": "in:graph",
+"rel": 0.9298,
+"pred": "sukkot"
+},
+{
+"toc": 792889,
+"moed": null,
+"band": "llm",
+"rel": 0.3003,
+"pred": "shavuot"
+},
+{
+"toc": 1804079,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1207,
+"pred": "purim"
+},
+{
+"toc": 794012,
+"moed": "tisha-bav",
+"band": "llm",
+"rel": 0.7465,
+"pred": "tisha-bav"
+},
+{
+"toc": 794025,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.9444,
+"pred": "chanuka"
+},
+{
+"toc": 794872,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.7605,
+"pred": "chanuka"
+},
+{
+"toc": 794906,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9616,
+"pred": "purim"
+},
+{
+"toc": 795737,
+"moed": null,
+"band": "none",
+"rel": 0.3668,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 797945,
+"moed": null,
+"band": "out:passing",
+"rel": 0.3026,
+"pred": "chanuka"
+},
+{
+"toc": 798748,
+"moed": null,
+"band": "llm",
+"rel": 0.0772,
+"pred": "chol-hamoed"
+},
+{
+"toc": 800530,
+"moed": null,
+"band": "llm",
+"rel": 0.1482,
+"pred": "yom-tov"
+},
+{
+"toc": 801511,
+"moed": "purim",
+"band": "llm",
+"rel": 0.7446,
+"pred": "arba-tzomot"
+},
+{
+"toc": 803507,
+"moed": "sukkot",
+"band": "none",
+"rel": 0.532,
+"pred": "sukkot"
+},
+{
+"toc": 804756,
+"moed": null,
+"band": "llm",
+"rel": 0.8375,
+"pred": "arba-tzomot"
+},
+{
+"toc": 807958,
+"moed": "chodesh-nisan",
+"band": "in:graph",
+"rel": 0.3354,
+"pred": "pesach"
+},
+{
+"toc": 807971,
+"moed": null,
+"band": "out:passing",
+"rel": 0.193,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 808397,
+"moed": null,
+"band": "llm",
+"rel": 0.812,
+"pred": "purim"
+},
+{
+"toc": 808421,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.4068,
+"pred": "chanuka"
+},
+{
+"toc": 810083,
+"moed": null,
+"band": "llm",
+"rel": 0.2035,
+"pred": "yom-tov"
+},
+{
+"toc": 810139,
+"moed": "yom-tov",
+"band": "llm",
+"rel": 0.3086,
+"pred": "yom-tov"
+},
+{
+"toc": 810380,
+"moed": "purim",
+"band": "llm",
+"rel": 0.8367,
+"pred": "purim"
+},
+{
+"toc": 811325,
+"moed": null,
+"band": "llm",
+"rel": 0.1672,
+"pred": "yom-tov"
+},
+{
+"toc": 811586,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.6682,
+"pred": "chanuka"
+},
+{
+"toc": 811675,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.5841,
+"pred": "purim"
+},
+{
+"toc": 812593,
+"moed": null,
+"band": "out:passing",
+"rel": 0.2971,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 812879,
+"moed": "purim",
+"band": "out:passing",
+"rel": 0.4008,
+"pred": "chanuka"
+},
+{
+"toc": 813087,
+"moed": null,
+"band": "none",
+"rel": 0.2382,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 813581,
+"moed": "tisha-bav",
+"band": "llm",
+"rel": 0.6621,
+"pred": "tisha-bav"
+},
+{
+"toc": 815761,
+"moed": "bein-hametzarim",
+"band": "llm",
+"rel": 0.3635,
+"pred": "tisha-bav"
+},
+{
+"toc": 819305,
+"moed": null,
+"band": "none",
+"rel": 0.0228,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 819493,
+"moed": null,
+"band": "llm",
+"rel": 0.3282,
+"pred": "purim"
+},
+{
+"toc": 820680,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.7824,
+"pred": "chanuka"
+},
+{
+"toc": 821177,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.7133,
+"pred": "purim"
+},
+{
+"toc": 821478,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1702,
+"pred": "shavuot"
+},
+{
+"toc": 840434,
+"moed": "arba-tzomot",
+"band": "llm",
+"rel": 0.2,
+"pred": "arba-tzomot"
+},
+{
+"toc": 2554191,
+"moed": "yom-kippur",
+"band": "in:graph",
+"rel": 0.3816,
+"pred": "yom-kippur"
+},
+{
+"toc": 849319,
+"moed": "chodesh-nisan",
+"band": "llm",
+"rel": 0.6524,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 1733017,
+"moed": "bein-hametzarim",
+"band": "llm",
+"rel": 0.735,
+"pred": "tisha-bav"
+},
+{
+"toc": 1733328,
+"moed": "arba-parshiyot",
+"band": "in:graph",
+"rel": 0.9545,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 870110,
+"moed": null,
+"band": "llm",
+"rel": 0.4684,
+"pred": "yom-tov"
+},
+{
+"toc": 870552,
+"moed": null,
+"band": "none",
+"rel": 0.4458,
+"pred": "yom-tov"
+},
+{
+"toc": 871319,
+"moed": null,
+"band": "llm",
+"rel": 0.1625,
+"pred": "yom-tov"
+},
+{
+"toc": 872711,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.7299,
+"pred": "purim"
+},
+{
+"toc": 876877,
+"moed": "rosh-chodesh",
+"band": "llm",
+"rel": 0.8145,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 877180,
+"moed": "erev-pesach",
+"band": "llm",
+"rel": 0.8967,
+"pred": "arba-tzomot"
+},
+{
+"toc": 877202,
+"moed": "bein-hametzarim",
+"band": "in:graph",
+"rel": 0.8948,
+"pred": "tisha-bav"
+},
+{
+"toc": 877203,
+"moed": "tisha-bav",
+"band": "in:graph",
+"rel": 0.6913,
+"pred": "tisha-bav"
+},
+{
+"toc": 877212,
+"moed": "yom-kippur",
+"band": "llm",
+"rel": 0.8846,
+"pred": "yom-kippur"
+},
+{
+"toc": 877226,
+"moed": "arba-parshiyot",
+"band": "in:graph",
+"rel": 0.672,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 877228,
+"moed": "taanit-esther",
+"band": "llm",
+"rel": 0.831,
+"pred": "purim"
+},
+{
+"toc": 1977098,
+"moed": "sukkot",
+"band": "in:graph",
+"rel": 0.9039,
+"pred": "sukkot"
+},
+{
+"toc": 1977124,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.9461,
+"pred": "purim"
+},
+{
+"toc": 1977129,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.9373,
+"pred": "chanuka"
+},
+{
+"toc": 885676,
+"moed": null,
+"band": "llm",
+"rel": 0.3363,
+"pred": "chanuka"
+},
+{
+"toc": 889758,
+"moed": null,
+"band": "none",
+"rel": 0.1661,
+"pred": "chodesh-elul"
+},
+{
+"toc": 889801,
+"moed": null,
+"band": "none",
+"rel": 0.3304,
+"pred": "chodesh-elul"
+},
+{
+"toc": 889953,
+"moed": null,
+"band": "none",
+"rel": 0.5835,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 889970,
+"moed": "purim",
+"band": "llm",
+"rel": 0.8055,
+"pred": "purim"
+},
+{
+"toc": 890009,
+"moed": null,
+"band": "none",
+"rel": 0.4521,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 890010,
+"moed": null,
+"band": "llm",
+"rel": 0.2624,
+"pred": "purim"
+},
+{
+"toc": 890026,
+"moed": null,
+"band": "llm",
+"rel": 0.2304,
+"pred": "chodesh-elul"
+},
+{
+"toc": 890044,
+"moed": null,
+"band": "llm",
+"rel": 0.1582,
+"pred": "chodesh-elul"
+},
+{
+"toc": 890058,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1612,
+"pred": "chodesh-elul"
+},
+{
+"toc": 890320,
+"moed": "yom-kippur",
+"band": "llm",
+"rel": 0.8352,
+"pred": "hoshana-raba"
+},
+{
+"toc": 890586,
+"moed": "hoshana-raba",
+"band": "llm",
+"rel": 0.3897,
+"pred": "hoshana-raba"
+},
+{
+"toc": 890742,
+"moed": null,
+"band": "llm",
+"rel": 0.4524,
+"pred": "shavuot"
+},
+{
+"toc": 890755,
+"moed": "shmini-atzeret",
+"band": "llm",
+"rel": 0.9417,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 890764,
+"moed": null,
+"band": "llm",
+"rel": 0.2534,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 890896,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.978,
+"pred": "chanuka"
+},
+{
+"toc": 890926,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.9778,
+"pred": "chanuka"
+},
+{
+"toc": 890932,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.9678,
+"pred": "chanuka"
+},
+{
+"toc": 890968,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.9769,
+"pred": "chanuka"
+},
+{
+"toc": 891129,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.9808,
+"pred": "purim"
+},
+{
+"toc": 891131,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9467,
+"pred": "purim"
+},
+{
+"toc": 891165,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.8924,
+"pred": "purim"
+},
+{
+"toc": 891185,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9597,
+"pred": "purim"
+},
+{
+"toc": 891190,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.5594,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 891201,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.4708,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 891213,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.6149,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 891219,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.9646,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 891226,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.4729,
+"pred": "shavuot"
+},
+{
+"toc": 891231,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.5447,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 891242,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.6229,
+"pred": "chodesh-nisan"
+},
+{
+"toc": 891248,
+"moed": "chodesh-nisan",
+"band": "llm",
+"rel": 0.9055,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 891257,
+"moed": "chodesh-nisan",
+"band": "llm",
+"rel": 0.9675,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 891285,
+"moed": null,
+"band": "llm",
+"rel": 0.9321,
+"pred": "purim"
+},
+{
+"toc": 891398,
+"moed": null,
+"band": "llm",
+"rel": 0.7925,
+"pred": "shviei-pesach"
+},
+{
+"toc": 891479,
+"moed": "sfirat-haomer",
+"band": "llm",
+"rel": 0.8995,
+"pred": "shavuot"
+},
+{
+"toc": 891745,
+"moed": "shavuot",
+"band": "in:graph",
+"rel": 0.7168,
+"pred": "shavuot"
+},
+{
+"toc": 2133403,
+"moed": "bein-hametzarim",
+"band": "llm",
+"rel": 0.5819,
+"pred": "chodesh-elul"
+},
+{
+"toc": 893322,
+"moed": "tu-bav",
+"band": "llm",
+"rel": 0.8489,
+"pred": "tu-bav"
+},
+{
+"toc": 2461734,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.9546,
+"pred": "pesach"
+},
+{
+"toc": 896588,
+"moed": null,
+"band": "llm",
+"rel": 0.329,
+"pred": "purim"
+},
+{
+"toc": 896945,
+"moed": null,
+"band": "out:passing",
+"rel": 0.166,
+"pred": "chodesh-elul"
+},
+{
+"toc": 898209,
+"moed": null,
+"band": "none",
+"rel": 0.526,
+"pred": "chodesh-elul"
+},
+{
+"toc": 898652,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.615,
+"pred": "chanuka"
+},
+{
+"toc": 2140822,
+"moed": null,
+"band": "out:passing",
+"rel": 0.2897,
+"pred": "chodesh-elul"
+},
+{
+"toc": 2142336,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.9061,
+"pred": "chanuka"
+},
+{
+"toc": 2142663,
+"moed": "taanit-esther",
+"band": "llm",
+"rel": 0.9635,
+"pred": "purim"
+},
+{
+"toc": 2142672,
+"moed": "taanit-esther",
+"band": "llm",
+"rel": 0.5335,
+"pred": "chodesh-elul"
+},
+{
+"toc": 2142675,
+"moed": "taanit-esther",
+"band": "llm",
+"rel": 0.6973,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 2142680,
+"moed": "purim",
+"band": "llm",
+"rel": 0.5391,
+"pred": "purim"
+},
+{
+"toc": 2143599,
+"moed": "chodesh-elul",
+"band": "llm",
+"rel": 0.7095,
+"pred": "aseret-yemei-teshuva"
+},
+{
+"toc": 2145109,
+"moed": null,
+"band": "llm",
+"rel": 0.2114,
+"pred": "shavuot"
+},
+{
+"toc": 2145127,
+"moed": null,
+"band": "out:passing",
+"rel": 0.0939,
+"pred": "shavuot"
+},
+{
+"toc": 986138,
+"moed": "hoshana-raba",
+"band": "llm",
+"rel": 0.85,
+"pred": "hoshana-raba"
+},
+{
+"toc": 986159,
+"moed": "taanit-esther",
+"band": "none",
+"rel": 0.8428,
+"pred": "purim"
+},
+{
+"toc": 986160,
+"moed": "purim",
+"band": "llm",
+"rel": 0.9612,
+"pred": "purim"
+},
+{
+"toc": 2558413,
+"moed": "purim",
+"band": "llm",
+"rel": 0.3434,
+"pred": "purim"
+},
+{
+"toc": 2558415,
+"moed": "purim",
+"band": "llm",
+"rel": 0.5673,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 2558452,
+"moed": "lag-baomer",
+"band": "llm",
+"rel": 0.6513,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 2522323,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.883,
+"pred": "chanuka"
+},
+{
+"toc": 1754461,
+"moed": null,
+"band": "llm",
+"rel": 0.8292,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 991394,
+"moed": "purim",
+"band": "llm",
+"rel": 0.3447,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 992269,
+"moed": null,
+"band": "llm",
+"rel": 0.2656,
+"pred": "shavuot"
+},
+{
+"toc": 993436,
+"moed": "sfirat-haomer",
+"band": "llm",
+"rel": 0.4128,
+"pred": "sfirat-haomer"
+},
+{
+"toc": 994214,
+"moed": null,
+"band": "none",
+"rel": 0.6572,
+"pred": "shavuot"
+},
+{
+"toc": 1005779,
+"moed": null,
+"band": "out:passing",
+"rel": 0.2815,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 1006406,
+"moed": null,
+"band": "llm",
+"rel": 0.0421,
+"pred": "shavuot"
+},
+{
+"toc": 1006738,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.6921,
+"pred": "chanuka"
+},
+{
+"toc": 1883912,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.6904,
+"pred": "chanuka"
+},
+{
+"toc": 1764050,
+"moed": null,
+"band": "none",
+"rel": 0.3544,
+"pred": "chanuka"
+},
+{
+"toc": 1764344,
+"moed": "sukkot",
+"band": "llm",
+"rel": 0.9213,
+"pred": "sukkot"
+},
+{
+"toc": 1884427,
+"moed": "purim",
+"band": "llm",
+"rel": 0.7989,
+"pred": "purim"
+},
+{
+"toc": 1884429,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.8089,
+"pred": "purim"
+},
+{
+"toc": 2063760,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.5096,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 2063762,
+"moed": "taanit-esther",
+"band": "llm",
+"rel": 0.9659,
+"pred": "purim"
+},
+{
+"toc": 1765585,
+"moed": null,
+"band": "out:passing",
+"rel": 0.4022,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 1011395,
+"moed": "sfirat-haomer",
+"band": "in:graph",
+"rel": 0.9134,
+"pred": "sfirat-haomer"
+},
+{
+"toc": 1011453,
+"moed": null,
+"band": "in:graph",
+"rel": 0.3635,
+"pred": "yom-tov"
+},
+{
+"toc": 2063798,
+"moed": "arba-tzomot",
+"band": "none",
+"rel": 0.4727,
+"pred": "arba-tzomot"
+},
+{
+"toc": 1012371,
+"moed": null,
+"band": "llm",
+"rel": 0.0862,
+"pred": "chanuka"
+},
+{
+"toc": 1012434,
+"moed": null,
+"band": "none",
+"rel": 0.2463,
+"pred": "yom-tov"
+},
+{
+"toc": 1012752,
+"moed": "purim",
+"band": "llm",
+"rel": 0.8749,
+"pred": "purim"
+},
+{
+"toc": 1766158,
+"moed": null,
+"band": "llm",
+"rel": 0.949,
+"pred": "tisha-bav"
+},
+{
+"toc": 1886267,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.6677,
+"pred": "pesach"
+},
+{
+"toc": 1013858,
+"moed": "chanuka",
+"band": "none",
+"rel": 0.7537,
+"pred": "chanuka"
+},
+{
+"toc": 2064215,
+"moed": null,
+"band": "llm",
+"rel": 0.193,
+"pred": "shavuot"
+},
+{
+"toc": 1016267,
+"moed": null,
+"band": "out:passing",
+"rel": 0.18,
+"pred": "purim"
+},
+{
+"toc": 1016338,
+"moed": "arba-tzomot",
+"band": "llm",
+"rel": 0.7963,
+"pred": "tisha-bav"
+},
+{
+"toc": 1016339,
+"moed": "tisha-bav",
+"band": "out:passing",
+"rel": 0.5763,
+"pred": "tisha-bav"
+},
+{
+"toc": 1768491,
+"moed": null,
+"band": "llm",
+"rel": 0.1953,
+"pred": "shavuot"
+},
+{
+"toc": 1769244,
+"moed": "tisha-bav",
+"band": "llm",
+"rel": 0.8592,
+"pred": "tisha-bav"
+},
+{
+"toc": 1769336,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.7072,
+"pred": "pesach"
+},
+{
+"toc": 1769583,
+"moed": null,
+"band": "in:graph",
+"rel": 0.1288,
+"pred": "yom-tov"
+},
+{
+"toc": 1018731,
+"moed": "purim",
+"band": "llm",
+"rel": 0.4366,
+"pred": "purim"
+},
+{
+"toc": 1018971,
+"moed": null,
+"band": "none",
+"rel": 0.1331,
+"pred": "chanuka"
+},
+{
+"toc": 1019342,
+"moed": null,
+"band": "llm",
+"rel": 0.3961,
+"pred": "tu-bishvat"
+},
+{
+"toc": 2148564,
+"moed": null,
+"band": "llm",
+"rel": 0.8079,
+"pred": "purim"
+},
+{
+"toc": 1025583,
+"moed": null,
+"band": "none",
+"rel": 0.1047,
+"pred": "yom-tov"
+},
+{
+"toc": 1025751,
+"moed": "tu-bav",
+"band": "none",
+"rel": 0.8052,
+"pred": "tu-bav"
+},
+{
+"toc": 1027099,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.8494,
+"pred": "chanuka"
+},
+{
+"toc": 1894633,
+"moed": null,
+"band": "llm",
+"rel": 0.3014,
+"pred": "purim"
+},
+{
+"toc": 1027248,
+"moed": null,
+"band": "llm",
+"rel": 0.0475,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 1027287,
+"moed": "chanuka",
+"band": "none",
+"rel": 0.7521,
+"pred": "chanuka"
+},
+{
+"toc": 1027487,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.7145,
+"pred": "chanuka"
+},
+{
+"toc": 1028778,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.9889,
+"pred": "yom-tov"
+},
+{
+"toc": 2064625,
+"moed": "bein-hametzarim",
+"band": "llm",
+"rel": 0.7513,
+"pred": "tisha-bav"
+},
+{
+"toc": 2065393,
+"moed": "purim",
+"band": "llm",
+"rel": 0.4052,
+"pred": "purim"
+},
+{
+"toc": 2066190,
+"moed": null,
+"band": "none",
+"rel": 0.3392,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 1031627,
+"moed": null,
+"band": "none",
+"rel": 0.4539,
+"pred": "purim"
+},
+{
+"toc": 1031897,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.7138,
+"pred": "pesach-sheni"
+},
+{
+"toc": 1032080,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.7648,
+"pred": "chanuka"
+},
+{
+"toc": 2066645,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1817,
+"pred": "yom-tov"
+},
+{
+"toc": 1032324,
+"moed": null,
+"band": "out:passing",
+"rel": 0.3467,
+"pred": "yom-tov"
+},
+{
+"toc": 1032329,
+"moed": "erev-pesach",
+"band": "llm",
+"rel": 0.555,
+"pred": "erev-pesach"
+},
+{
+"toc": 1773277,
+"moed": null,
+"band": "llm",
+"rel": 0.8316,
+"pred": "arba-tzomot"
+},
+{
+"toc": 1773449,
+"moed": null,
+"band": "llm",
+"rel": 0.0185,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 1773707,
+"moed": "sukkot",
+"band": "in:graph",
+"rel": 0.6676,
+"pred": "sukkot"
+},
+{
+"toc": 1773797,
+"moed": "rosh-hashana",
+"band": "in:graph",
+"rel": 0.8571,
+"pred": "rosh-hashana"
+},
+{
+"toc": 1034039,
+"moed": "yom-tov",
+"band": "llm",
+"rel": 0.4924,
+"pred": "yom-tov"
+},
+{
+"toc": 1036563,
+"moed": null,
+"band": "llm",
+"rel": 0.2955,
+"pred": "purim"
+},
+{
+"toc": 1036785,
+"moed": null,
+"band": "none",
+"rel": 0.6355,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 1037120,
+"moed": null,
+"band": "out:passing",
+"rel": 0.4888,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 2068056,
+"moed": "tisha-bav",
+"band": "llm",
+"rel": 0.8491,
+"pred": "tisha-bav"
+},
+{
+"toc": 2068245,
+"moed": "arba-tzomot",
+"band": "in:graph",
+"rel": 0.1622,
+"pred": "arba-tzomot"
+},
+{
+"toc": 2068269,
+"moed": "purim",
+"band": "llm",
+"rel": 0.6497,
+"pred": "purim"
+},
+{
+"toc": 1099391,
+"moed": "purim",
+"band": "none",
+"rel": 0.6903,
+"pred": "purim"
+},
+{
+"toc": 1101820,
+"moed": null,
+"band": "none",
+"rel": 0.1701,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 1101995,
+"moed": null,
+"band": "none",
+"rel": 0.5825,
+"pred": "shavuot"
+},
+{
+"toc": 1102162,
+"moed": "arba-parshiyot",
+"band": "llm",
+"rel": 0.6608,
+"pred": "pesach-sheni"
+},
+{
+"toc": 1102426,
+"moed": null,
+"band": "none",
+"rel": 0.2184,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 1102620,
+"moed": "chodesh-elul",
+"band": "llm",
+"rel": 0.1348,
+"pred": "shavuot"
+},
+{
+"toc": 1102706,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.9215,
+"pred": "chanuka"
+},
+{
+"toc": 1102762,
+"moed": null,
+"band": "llm",
+"rel": 0.6488,
+"pred": "purim"
+},
+{
+"toc": 2147303,
+"moed": "sukkot",
+"band": "llm",
+"rel": 0.9362,
+"pred": "sukkot"
+},
+{
+"toc": 2147717,
+"moed": "chanuka",
+"band": "none",
+"rel": 0.6424,
+"pred": "chanuka"
+},
+{
+"toc": 2147788,
+"moed": "purim",
+"band": "llm",
+"rel": 0.7669,
+"pred": "purim"
+},
+{
+"toc": 2147991,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.9578,
+"pred": "pesach"
+},
+{
+"toc": 1206976,
+"moed": "chanuka",
+"band": "in:graph",
+"rel": 0.7872,
+"pred": "chanuka"
+},
+{
+"toc": 1211561,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.9232,
+"pred": "chanuka"
+},
+{
+"toc": 1211674,
+"moed": null,
+"band": "none",
+"rel": 0.5695,
+"pred": "chol-hamoed"
+},
+{
+"toc": 1211696,
+"moed": "arba-tzomot",
+"band": "llm",
+"rel": 0.1659,
+"pred": "arba-tzomot"
+},
+{
+"toc": 1226967,
+"moed": "purim",
+"band": "none",
+"rel": 0.3593,
+"pred": "purim"
+},
+{
+"toc": 1237068,
+"moed": "tu-bav",
+"band": "out:passing",
+"rel": 0.8304,
+"pred": "chodesh-elul"
+},
+{
+"toc": 1237130,
+"moed": null,
+"band": "llm",
+"rel": 0.5929,
+"pred": "chodesh-elul"
+},
+{
+"toc": 1237664,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.768,
+"pred": "chanuka"
+},
+{
+"toc": 1237738,
+"moed": "purim",
+"band": "none",
+"rel": 0.931,
+"pred": "purim"
+},
+{
+"toc": 1237749,
+"moed": "purim",
+"band": "none",
+"rel": 0.9787,
+"pred": "purim"
+},
+{
+"toc": 2441809,
+"moed": null,
+"band": "none",
+"rel": 0.085,
+"pred": "purim"
+},
+{
+"toc": 1257454,
+"moed": "tu-bishvat",
+"band": "in:graph",
+"rel": 0.6618,
+"pred": "tu-bishvat"
+},
+{
+"toc": 1257669,
+"moed": "tu-bishvat",
+"band": "llm",
+"rel": 0.4685,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 1257812,
+"moed": null,
+"band": "llm",
+"rel": 0.1687,
+"pred": "tu-bishvat"
+},
+{
+"toc": 1257988,
+"moed": null,
+"band": "none",
+"rel": 0.2724,
+"pred": "sukkot"
+},
+{
+"toc": 1391542,
+"moed": null,
+"band": "none",
+"rel": 0.2378,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 1396542,
+"moed": "purim",
+"band": "llm",
+"rel": 0.8738,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 1731286,
+"moed": "chodesh-elul",
+"band": "in:graph",
+"rel": 0.9864,
+"pred": "chodesh-elul"
+},
+{
+"toc": 1731339,
+"moed": "arba-parshiyot",
+"band": "in:graph",
+"rel": 0.6773,
+"pred": "rosh-chodesh"
+},
+{
+"toc": 1731347,
+"moed": "purim",
+"band": "in:graph",
+"rel": 0.8804,
+"pred": "purim"
+},
+{
+"toc": 1731366,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1553,
+"pred": "tisha-bav"
+},
+{
+"toc": 1406240,
+"moed": "sfirat-haomer",
+"band": "llm",
+"rel": 0.732,
+"pred": "sfirat-haomer"
+},
+{
+"toc": 1406500,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.6866,
+"pred": "chanuka"
+},
+{
+"toc": 1763965,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.4344,
+"pred": "pesach"
+},
+{
+"toc": 1852602,
+"moed": null,
+"band": "out:passing",
+"rel": 0.3461,
+"pred": "yom-tov"
+},
+{
+"toc": 2064614,
+"moed": "purim",
+"band": "llm",
+"rel": 0.8846,
+"pred": "yom-tov"
+},
+{
+"toc": 2064720,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1675,
+"pred": "shavuot"
+},
+{
+"toc": 1896194,
+"moed": "arba-parshiyot",
+"band": "none",
+"rel": 0.6935,
+"pred": "chodesh-elul"
+},
+{
+"toc": 1896785,
+"moed": null,
+"band": "none",
+"rel": 0.2004,
+"pred": "yom-tov"
+},
+{
+"toc": 1896849,
+"moed": "chanuka",
+"band": "llm",
+"rel": 0.911,
+"pred": "chanuka"
+},
+{
+"toc": 2065162,
+"moed": "chodesh-nisan",
+"band": "llm",
+"rel": 0.9538,
+"pred": "pesach"
+},
+{
+"toc": 2065167,
+"moed": "sukkot",
+"band": "in:graph",
+"rel": 0.8095,
+"pred": "sukkot"
+},
+{
+"toc": 1898098,
+"moed": "chanuka",
+"band": "none",
+"rel": 0.7215,
+"pred": "chanuka"
+},
+{
+"toc": 1898102,
+"moed": "purim",
+"band": "llm",
+"rel": 0.778,
+"pred": "purim"
+},
+{
+"toc": 1477239,
+"moed": null,
+"band": "out:passing",
+"rel": 0.1285,
+"pred": "chanuka"
+},
+{
+"toc": 2066479,
+"moed": null,
+"band": "none",
+"rel": 0.1029,
+"pred": "arba-parshiyot"
+},
+{
+"toc": 1477703,
+"moed": "sukkot",
+"band": "llm",
+"rel": 0.2679,
+"pred": "sukkot"
+},
+{
+"toc": 1478386,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.6305,
+"pred": "purim"
+},
+{
+"toc": 1901032,
+"moed": null,
+"band": "none",
+"rel": 0.1578,
+"pred": "shmini-atzeret"
+},
+{
+"toc": 2066970,
+"moed": "pesach",
+"band": "llm",
+"rel": 0.443,
+"pred": "yom-tov"
+},
+{
+"toc": 2066974,
+"moed": null,
+"band": "llm",
+"rel": 0.6025,
+"pred": "sukkot"
+},
+{
+"toc": 2067114,
+"moed": "purim",
+"band": "llm",
+"rel": 0.912,
+"pred": "purim"
+},
+{
+"toc": 2067146,
+"moed": null,
+"band": "none",
+"rel": 0.5845,
+"pred": "arba-parshiyot"
+}
+]

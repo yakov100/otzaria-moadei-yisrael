@@ -9,7 +9,7 @@
   Uses .NET HttpListener directly so it needs nothing beyond PowerShell -
   no Node, no Python, whatever the machine happens to have.
 
-  Usage:  powershell -File _dev/serve.ps1 -Root . -Port 8123
+  Usage:  powershell -File _dev/serve.ps1 -Root .\moadei-yisrael -Port 8123
 
   8123 is the dev-server port everywhere (README, _shot.html, launch.json);
   _dev/test.ps1 deliberately uses its own 8124 so a running dev server and a

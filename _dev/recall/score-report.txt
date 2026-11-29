@@ -1,0 +1,20 @@
+סף 0.40: 398 יחידות מתוך 111405 שנסרקו (27 אצוות של 25)
+  yom-tov                  150
+  rosh-hashana              61
+  chanuka                   27
+  aseret-yemei-teshuva      25
+  arba-parshiyot            22
+  rosh-chodesh              16
+  shavuot                   14
+  sfirat-haomer             12
+  yom-kippur                12
+  sukkot                    12
+  purim                     11
+  chol-hamoed                8
+  arba-tzomot                7
+  shviei-pesach              5
+  tisha-bav                  5
+  chodesh-elul               4
+  pesach                     3
+  shmini-atzeret             3
+  tu-bishvat                 1

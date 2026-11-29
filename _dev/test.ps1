@@ -16,10 +16,8 @@
     powershell -ExecutionPolicy Bypass -File _dev\test.ps1 -Only e2e -Dates תשרי-10,ניסן-15,אב-9
     powershell -ExecutionPolicy Bypass -File _dev\test.ps1 -Only python
 
-  After the HTML suites it runs the Python tests in _dev (unittest discover),
-  when python is on the path and _dev holds test_*.py files. In this public
-  repository there are none: the Python tests belong to the data pipeline,
-  which is not published here, so the step is skipped.
+  After the HTML suites it runs
+  the Python tests in _dev (unittest discover), when python is on the path.
 
   -Dates re-runs a suite once per Hebrew date given, as "<month>-<day>", and
   the host stub reports that date instead of its default. Which moed is "now"
@@ -30,7 +28,7 @@
   passed all day and failed for one hour of it.
 #>
 param(
-    [string]$Root       = (Join-Path $PSScriptRoot '..'),
+    [string]$Root       = (Join-Path $PSScriptRoot '..\moadei-yisrael'),
     [int]   $Port       = 8124,
     [string]$Only       = '',
     [string]$Dates      = '',
@@ -206,8 +204,7 @@ foreach ($s in $suites) {
 # The data pipeline's own tests. unittest prints to stderr, and under
 # $ErrorActionPreference = 'Stop' a native command's stderr is fatal, so the
 # streams go to files like the Edge runs above.
-$hasPyTests = @(Get-ChildItem -Path $PSScriptRoot -Filter 'test_*.py' -File -ErrorAction SilentlyContinue).Count -gt 0
-if ($hasPyTests -and ($Only -eq '' -or $Only -eq 'python')) {
+if ($Only -eq '' -or $Only -eq 'python') {
     $python = Get-Command python -ErrorAction SilentlyContinue
     if ($python) {
         Write-Host ("  {0,-22} " -f 'python') -NoNewline
@@ -223,7 +220,8 @@ if ($hasPyTests -and ($Only -eq '' -or $Only -eq 'python')) {
         $text = ((Get-Content $pyOut -Raw -ErrorAction SilentlyContinue) + "`n" + (Get-Content $pyErr -Raw -ErrorAction SilentlyContinue))
         Remove-Item $pyOut, $pyErr -Force -ErrorAction SilentlyContinue
         $ran = [regex]::Match($text, 'Ran (\d+) tests?')
-        if ($ran.Success -and $pp.ExitCode -eq 0 -and $text -match '(?m)^OK\s*$') {
+        # "OK" alone, or "OK (skipped=N)" when a test needs a local file a fresh clone lacks.
+        if ($ran.Success -and $pp.ExitCode -eq 0 -and $text -match '(?m)^OK(\s*\([^)]*\))?\s*$') {
             $n = [int]$ran.Groups[1].Value
             $totalPass += $n
             Write-Host ("{0,4} pass" -f $n) -ForegroundColor Green

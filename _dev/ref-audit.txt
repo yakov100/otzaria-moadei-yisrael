@@ -1,0 +1,127 @@
+audit of 121 book sources: does the ref resolve inside the book?
+
+EXACT    rh-sa-581   שולחן ערוך, אורח חיים / סימן תקפא   
+EXACT    rh-sa-582   שולחן ערוך, אורח חיים / סימן תקפב   
+EXACT    rh-sa-583   שולחן ערוך, אורח חיים / סימן תקפג   
+EXACT    rh-sa-585   שולחן ערוך, אורח חיים / סימן תקפה   
+EXACT    rh-mb-586   משנה ברורה / סימן תקפו   
+EXACT    rh-rambam-shofar   משנה תורה, הלכות שופר וסוכה ולולב / פרק א   
+EXACT    rh-bavli   ראש השנה / דף טז.   
+EXACT    rh-bavli-shofar   ראש השנה / דף כו.   
+EXACT    rh-bnei-yissachar   בני יששכר / תשרי   
+EXACT    rh-sfas-emes   שפת אמת / ראש השנה   
+NO-BOOK  rh-hatodaa   ספר התודעה / ראש השנה   the book itself is not in the library
+EXACT    ayt-sa-602   שולחן ערוך, אורח חיים / סימן תרב   
+EXACT    ayt-rambam-teshuva   משנה תורה, הלכות תשובה / פרק ב   
+START    ayt-shaarei-teshuva   שערי תשובה /    
+START    ayt-orot-hateshuva   אורות התשובה /    
+EXACT    yk-sa-604   שולחן ערוך, אורח חיים / סימן תרד   
+EXACT    yk-sa-606   שולחן ערוך, אורח חיים / סימן תרו   
+EXACT    yk-sa-607   שולחן ערוך, אורח חיים / סימן תרז   
+EXACT    yk-sa-611   שולחן ערוך, אורח חיים / סימן תריא   
+EXACT    yk-mb-612   משנה ברורה / סימן תריב   
+EXACT    yk-sa-618   שולחן ערוך, אורח חיים / סימן תריח   
+EXACT    yk-sa-623   שולחן ערוך, אורח חיים / סימן תרכג   
+EXACT    yk-rambam-asor   משנה תורה, הלכות שביתת עשור / פרק א   
+EXACT    yk-yoma   יומא / דף לא.   
+EXACT    yk-yoma-inuyim   יומא / דף עג.   
+EXACT    yk-sfas-emes   שפת אמת / ליום כיפור   
+NO-BOOK  yk-hatodaa   ספר התודעה / יום הכיפורים   the book itself is not in the library
+EXACT    suk-sa-625   שולחן ערוך, אורח חיים / סימן תרכה   
+EXACT    suk-sa-630   שולחן ערוך, אורח חיים / סימן תרל   
+EXACT    suk-sa-631   שולחן ערוך, אורח חיים / סימן תרלא   
+EXACT    suk-sa-639   שולחן ערוך, אורח חיים / סימן תרלט   
+EXACT    suk-sa-645   שולחן ערוך, אורח חיים / סימן תרמה   
+EXACT    suk-sa-648   שולחן ערוך, אורח חיים / סימן תרמח   
+EXACT    suk-sa-651   שולחן ערוך, אורח חיים / סימן תרנא   
+EXACT    suk-rambam   משנה תורה, הלכות שופר וסוכה ולולב / פרק ד   
+EXACT    suk-bavli   סוכה / דף ב.   
+EXACT    suk-bavli-lulav   סוכה / דף כט.   
+START    suk-kohelet   קהלת /    
+NO-BOOK  suk-hatodaa   ספר התודעה / סוכות   the book itself is not in the library
+EXACT    suk-sfas-emes   שפת אמת / לסוכות   
+EXACT    hr-sa-664   שולחן ערוך, אורח חיים / סימן תרסד   
+EXACT    sa-668   שולחן ערוך, אורח חיים / סימן תרסח   
+EXACT    sa-669   שולחן ערוך, אורח חיים / סימן תרסט   
+EXACT    chan-sa-670   שולחן ערוך, אורח חיים / סימן תרעא   
+EXACT    chan-sa-672   שולחן ערוך, אורח חיים / סימן תרעב   
+EXACT    chan-sa-673   שולחן ערוך, אורח חיים / סימן תרעג   
+EXACT    chan-mb-675   משנה ברורה / סימן תרעה   
+EXACT    chan-sa-676   שולחן ערוך, אורח חיים / סימן תרעו   
+EXACT    chan-sa-682   שולחן ערוך, אורח חיים / סימן תרפב   
+EXACT    chan-rambam   משנה תורה, הלכות מגילה וחנוכה / פרק ג   
+EXACT    chan-shabbat-21   שבת / דף כא.   
+START    chan-ner-mitzva   נר מצוה /    
+EXACT    chan-bnei-yissachar   בני יששכר / כסלו-טבת   
+NO-BOOK  chan-hatodaa   ספר התודעה / חנוכה   the book itself is not in the library
+EXACT    tevet-sa-549   שולחן ערוך, אורח חיים / סימן תקמט   
+EXACT    tzomot-rambam   משנה תורה, הלכות תעניות / פרק ה   
+EXACT    tzomot-bavli   תענית / דף כו.   
+EXACT    tub-rh-2   ראש השנה / דף ב.   
+EXACT    tub-sa-131   שולחן ערוך, אורח חיים / סימן קלא   
+EXACT    tub-sa-225   שולחן ערוך, אורח חיים / סימן רכה   
+NO-BOOK  tub-hatodaa   ספר התודעה / שבט   the book itself is not in the library
+EXACT    pur-sa-685   שולחן ערוך, אורח חיים / סימן תרפה   
+EXACT    pur-sa-686   שולחן ערוך, אורח חיים / סימן תרפו   
+EXACT    pur-sa-687   שולחן ערוך, אורח חיים / סימן תרפז   
+EXACT    pur-sa-690   שולחן ערוך, אורח חיים / סימן תרצ   
+EXACT    pur-sa-694   שולחן ערוך, אורח חיים / סימן תרצד   
+EXACT    pur-sa-695   שולחן ערוך, אורח חיים / סימן תרצה   
+EXACT    pur-rambam   משנה תורה, הלכות מגילה וחנוכה / פרק א   
+EXACT    pur-bavli   מגילה / דף ב.   
+START    pur-esther   אסתר /    
+START    pur-or-chadash   אור חדש /    
+EXACT    pur-bnei-yissachar   בני יששכר / אדר   
+NO-BOOK  pur-hatodaa   ספר התודעה / פורים   the book itself is not in the library
+EXACT    pes-sa-429   שולחן ערוך, אורח חיים / סימן תכט   
+EXACT    pes-sa-431   שולחן ערוך, אורח חיים / סימן תלא   
+EXACT    pes-mb-434   משנה ברורה / סימן תלד   
+EXACT    pes-sa-445   שולחן ערוך, אורח חיים / סימן תמה   
+EXACT    pes-sa-448   שולחן ערוך, אורח חיים / סימן תמח   
+EXACT    pes-sa-453   שולחן ערוך, אורח חיים / סימן תנג   
+EXACT    pes-sa-458   שולחן ערוך, אורח חיים / סימן תנח   
+EXACT    pes-sa-470   שולחן ערוך, אורח חיים / סימן תע   
+EXACT    pes-sa-472   שולחן ערוך, אורח חיים / סימן תעב   
+EXACT    pes-sa-473   שולחן ערוך, אורח חיים / סימן תעג   
+EXACT    pes-mb-475   משנה ברורה / סימן תעה   
+EXACT    pes-sa-477   שולחן ערוך, אורח חיים / סימן תעז   
+EXACT    pes-sa-490   שולחן ערוך, אורח חיים / סימן תצ   
+EXACT    pes-rambam   משנה תורה, הלכות חמץ ומצה / פרק ז   
+EXACT    pes-bavli   פסחים / דף ב.   
+EXACT    pes-bavli-arvei   פסחים / דף צט.   
+START    pes-gevurot   גבורות השם /    
+EXACT    pes-bnei-yissachar   בני יששכר / ניסן   
+EXACT    pes-sfas-emes   שפת אמת / פסח   
+NO-BOOK  pes-hatodaa   ספר התודעה / פסח   the book itself is not in the library
+EXACT    omer-sa-489   שולחן ערוך, אורח חיים / סימן תפט   
+EXACT    omer-sa-493   שולחן ערוך, אורח חיים / סימן תצג   
+EXACT    omer-menachot   מנחות / דף סה.   
+NO-BOOK  omer-hatodaa   ספר התודעה / ספירת העומר   the book itself is not in the library
+EXACT    shav-sa-494   שולחן ערוך, אורח חיים / סימן תצד   
+EXACT    shav-pesachim-68   פסחים / דף סח.   
+EXACT    shav-shabbat-88   שבת / דף פח.   
+START    shav-rut   רות /    
+EXACT    shav-bnei-yissachar   בני יששכר / סיוון   
+NO-BOOK  shav-hatodaa   ספר התודעה / שבועות   the book itself is not in the library
+EXACT    bm-sa-551   שולחן ערוך, אורח חיים / סימן תקנא   
+EXACT    tb-sa-552   שולחן ערוך, אורח חיים / סימן תקנב   
+EXACT    tb-sa-554   שולחן ערוך, אורח חיים / סימן תקנד   
+EXACT    tb-sa-559   שולחן ערוך, אורח חיים / סימן תקנט   
+START    tb-eicha   איכה /    
+EXACT    tb-gittin-55   גיטין / דף נה.   
+START    tb-netzach   נצח ישראל /    
+NO-BOOK  tb-hatodaa   ספר התודעה / בין המצרים   the book itself is not in the library
+EXACT    tub-taanit-26   תענית / דף ל.   
+NO-BOOK  elul-hatodaa   ספר התודעה / אלול   the book itself is not in the library
+EXACT    elul-bnei-yissachar   בני יששכר / אלול   
+EXACT    rch-sa-417   שולחן ערוך, אורח חיים / סימן תיז   
+EXACT    rch-sa-421   שולחן ערוך, אורח חיים / סימן תכא   
+EXACT    rch-rambam   משנה תורה, הלכות קידוש החודש / פרק א   
+EXACT    chm-sa-530   שולחן ערוך, אורח חיים / סימן תקל   
+EXACT    chm-sa-539   שולחן ערוך, אורח חיים / סימן תקלט   
+EXACT    chm-moed-katan   מועד קטן / דף יא.   
+EXACT    chm-sa-529   שולחן ערוך, אורח חיים / סימן תקכט   
+
+EXACT : 100
+NO-BOOK : 11
+START : 10
