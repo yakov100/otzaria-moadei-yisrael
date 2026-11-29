@@ -358,24 +358,30 @@ powershell -File $HOME\.claude\skills\otzaria-plugin\scripts\otzlint.ps1 -Path .
 **החבילה לחנות נבנית רק מקוד שכבר נמצא כאן ב-GitHub,** מ-tag של הגרסה, ולא
 מתיקיית העבודה. כך מה שבחנות זהה למה שכאן, ולא נכנסים לחבילה קבצים שלא נשמרו
 או התיקייה `.git`. תיקיית האריזה קצרה בכוונה, כי `otzaria.exe` נכשל בנתיב עמוק.
-כל שורה עוצרת אם משהו לא תקין: ב-PowerShell 5.1 כישלון של פקודה חיצונית לא עוצר את
-ההמשך מעצמו.
+הבלוק עטוף ב-`& { ... }`, כדי שכל כישלון יעצור את כולו גם כשמדביקים אותו בטרמינל:
+ב-PowerShell 5.1 כישלון של פקודה חיצונית לא עוצר את ההמשך מעצמו. מריצים מתיקיית
+התוסף.
 
 ```powershell
-$v = '0.17.11'                                       # הגרסה שב-manifest.json
-git fetch; if ($LASTEXITCODE) { throw 'fetch נכשל' }
-if (git status --porcelain) { throw 'יש שינויים לא שמורים' }
-if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { throw 'main שונה מ-origin/main: קודם לדחוף' }
-$t = git rev-parse -q --verify "refs/tags/v$v"
-if ($t -and ((git rev-parse "v$v^{commit}") -ne (git rev-parse HEAD))) { throw "v$v כבר קיים על קומיט אחר" }
-if (-not $t) { git tag "v$v"; if ($LASTEXITCODE) { throw 'tag נכשל' } }
-$dir = "C:\otz\pack-$v"
-if (Test-Path $dir) { throw "$dir כבר קיימת" }
-git archive -o "$dir.tar" "v$v"; if ($LASTEXITCODE) { throw 'archive נכשל' }
-New-Item -ItemType Directory $dir | Out-Null
-tar -xf "$dir.tar" -C $dir; if ($LASTEXITCODE) { throw 'החילוץ נכשל' }
-otzaria pack-plugin $dir --output "C:\otz\com.otzaria.moadei-yisrael-$v.otzplugin"
-git push origin "v$v"
+& {
+  $v = '0.17.11'                                     # הגרסה שב-manifest.json
+  if ((Get-Content manifest.json -Raw | ConvertFrom-Json).version -ne $v) { throw "$v אינו הגרסה שב-manifest.json" }
+  git fetch; if ($LASTEXITCODE) { throw 'fetch נכשל' }
+  if (git status --porcelain) { throw 'יש שינויים לא שמורים' }
+  if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { throw 'main שונה מ-origin/main: קודם לדחוף' }
+  $t = git rev-parse -q --verify "refs/tags/v$v"
+  if ($t -and ((git rev-parse "v$v^{commit}") -ne (git rev-parse HEAD))) { throw "v$v כבר קיים על קומיט אחר" }
+  $dir = "C:\otz\pack-$v"; $out = "C:\otz\com.otzaria.moadei-yisrael-$v.otzplugin"
+  if (Test-Path $dir) { throw "$dir כבר קיימת" }
+  if (Test-Path $out) { throw "$out כבר קיים" }
+  if (-not $t) { git tag "v$v"; if ($LASTEXITCODE) { throw 'tag נכשל' } }
+  git archive -o "$dir.tar" "v$v"; if ($LASTEXITCODE) { throw 'archive נכשל' }
+  New-Item -ItemType Directory $dir | Out-Null
+  tar -xf "$dir.tar" -C $dir; if ($LASTEXITCODE) { throw 'החילוץ נכשל' }
+  otzaria pack-plugin $dir --output $out | Out-Default
+  if ($LASTEXITCODE -or -not (Test-Path $out)) { throw 'האריזה נכשלה' }
+  git push origin "v$v"; if ($LASTEXITCODE) { throw 'דחיפת ה-tag נכשלה' }
+}
 ```
 
 באריזה הראשונה בשיטה הזו כדאי לקרוא את שורות `מוסיף:` בפלט האורז ולוודא ש-`_dev/`,
