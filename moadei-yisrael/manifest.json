@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "com.otzaria.moadei-yisrael",
   "name": "מועדי ישראל",
-  "version": "0.17.7",
+  "version": "0.17.8",
   "description": "מפת מקורות לכל מועד: ספרי אוצריא במיקום המדויק, מסמכים, קישורים ותוכן אישי — לפי קבוצת תוכן וסוג תוכן.",
   "author": "יעקבישראל",
   "entrypoint": "index.html",
